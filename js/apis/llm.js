@@ -76,7 +76,7 @@ window.Unisono = window.Unisono || {};
     // ---- OpenAI-compatible providers (chat/completions with a Bearer key) -------------------------
     // base: the address, or a function for one that depends on a setting (region, own server).
     const bearer = key => key ? { Authorization: 'Bearer ' + key } : {};
-    function compat(id, { label, description, base, keyUrl, host, keyPage, note, models = [], defaultModel, extraBody, headers = {}, auth = bearer, ...extra }) {
+    function compat(id, { label, description, base, keyUrl, host, keyPage, note, models = [], defaultModel, extraBody, plainBody, headers = {}, auth = bearer, ...extra }) {
         const baseUrl = typeof base === 'function' ? base : () => base;
         llms[id] = {
             label, description, keyUrl,
@@ -89,13 +89,20 @@ window.Unisono = window.Unisono || {};
             headers,
             ...extra,
             chat: async ({ key, model, system, user }) => {
-                const body = { model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
-                Object.assign(body, extraBody?.(model));
-                const data = await S.http.fetchJson(baseUrl() + 'chat/completions', {
+                const base = { model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
+                const post = body => S.http.fetchJson(baseUrl() + 'chat/completions', {
                     method: 'POST',
                     headers: { ...auth(key), 'Content-Type': 'application/json', ...headers },
                     body: JSON.stringify(body)
                 }, label);
+                let data;
+                try {
+                    data = await post({ ...base, ...extraBody?.(model) });
+                } catch (err) {
+                    // A provider that refuses an optional extra as an invalid body gets the plain request.
+                    if (!plainBody || !/HTTP 400.*invalid request body/i.test(err.message)) throw err;
+                    data = await post({ ...base, ...plainBody(model) });
+                }
                 return data.choices?.[0]?.message?.content || '';
             }
         };
@@ -145,6 +152,7 @@ window.Unisono = window.Unisono || {};
         // Flash-Lite at reasoning effort low; the gateway retries on Claude Haiku 5.5 if it fails.
         models: ['gemini-3.5-flash-lite', 'claude-haiku-5-5', 'claude-sonnet-5-5'],
         auth: key => key ? { Authorization: key } : {},
+        plainBody: () => ({ max_tokens: 8000 }),
         extraBody: model => ({
             max_tokens: 16000,
             ...(model === 'gemini-3.5-flash-lite' ? { reasoning_effort: 'low' } : {}),
