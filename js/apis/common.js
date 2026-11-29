@@ -35,7 +35,9 @@ window.Unisono = window.Unisono || {};
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch (_) {}
         if (status < 200 || status >= 300) {
-            const msg = data?.error?.message || data?.message || data?.err_msg
+            // AssemblyAI's LLM Gateway lists the refused fields under metadata.errors.
+            const fields = Array.isArray(data?.metadata?.errors) && data.metadata.errors.length ? ': ' + data.metadata.errors.join('; ') : '';
+            const msg = (data?.error?.message || (data?.message ? data.message + fields : null) || data?.err_msg)
                 || (typeof data?.error === 'string' ? data.error : null)
                 || data?.detail?.message || (typeof data?.detail === 'string' ? data.detail : null)
                 || text || statusText;
