@@ -99,6 +99,10 @@ window.Unisono = window.Unisono || {};
                 try {
                     data = await post({ ...base, ...extraBody?.(model) });
                 } catch (err) {
+                    // A free AssemblyAI account transcribes but may not use the gateway's models at all.
+                    if (/does not have access to this LLM Gateway model/i.test(err.message)) {
+                        throw new Error('AssemblyAI: Die Text-Modelle (LLM Gateway) gibt es nur mit bezahltem Konto. Zum Aufräumen einen anderen Anbieter wählen oder das AssemblyAI-Konto aufladen.');
+                    }
                     // A provider that refuses an optional extra as an invalid body gets the plain request.
                     if (!plainBody || !/HTTP 400.*invalid request body/i.test(err.message)) throw err;
                     data = await post({ ...base, ...plainBody(model) });
@@ -147,7 +151,7 @@ window.Unisono = window.Unisono || {};
             ? 'https://llm-gateway.eu.assemblyai.com/v1/' : 'https://llm-gateway.assemblyai.com/v1/',
         keyUrl: 'https://www.assemblyai.com/dashboard/api-keys', host: 'assemblyai.com',
         keyPage: 'Im Dashboard „API Keys“ öffnen.',
-        note: 'Derselbe Key wie für die Spracherkennung; die Region (USA/EU) gilt auch hier.',
+        note: 'Derselbe Key wie für die Spracherkennung; die Region (USA/EU) gilt auch hier. Nur mit bezahltem AssemblyAI-Konto (ein Gratis-Konto transkribiert, darf die Text-Modelle aber nicht nutzen).',
         // Default from AssemblyAI's model guide for short dictation clean-up, weighted towards speed: Gemini 3.5
         // Flash-Lite at reasoning effort low; the gateway retries on Claude Haiku 5.5 if it fails.
         models: ['gemini-3.5-flash-lite', 'claude-haiku-5-5', 'claude-sonnet-5-5'],
