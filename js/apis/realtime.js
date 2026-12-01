@@ -342,7 +342,7 @@
         mistral: {
             models: [
                 // 2602 ist seit 31.10.2026 abgekündigt (aus am 30.04.2027).
-                { id: 'voxtral-mini-transcribe-realtime-3-0', name: 'Voxtral Mini Transcribe Realtime 3' }
+                { id: 'voxtral-mini-transcribe-realtime-3', name: 'Voxtral Mini Transcribe Realtime 3' }
             ],
             open({ key, model, onText, onError }) {
                 let acc = '';
@@ -434,7 +434,9 @@
     async function start({ provider, model, key, language, vocabulary = [], stream, onText, onError }) {
         const p = providers[provider];
         if (!p) throw new Error('Dieser Anbieter kann nicht live mitschreiben.');
-        const session = p.open({ key, model: model || p.models[0].id, language, vocabulary, onText, onError });
+        // A stored model the list no longer offers (e.g. Mistral's refused -3-0 names) falls back to the first one.
+        const known = p.models.some(m => m.id === model);
+        const session = p.open({ key, model: known ? model : p.models[0].id, language, vocabulary, onText, onError });
         const mic = await capture(stream, pcm => session.push(pcm));
         return {
             async stop() { mic.stop(); return session.stop(); },

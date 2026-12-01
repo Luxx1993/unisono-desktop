@@ -103,7 +103,7 @@ Auf der Seite **Diktat** sprichst du, die KI räumt den Text auf, und er liegt i
 Mit **ElevenLabs**, **Deepgram**, **Mistral** oder **Gladia** als Engine gibt es unter „Einstellungen“ der Seite den Schalter **Live mitschreiben**. Dann geht das Mikrofon schon beim Sprechen an den Anbieter, und der Text erscheint unter dem Aufnahmeknopf und im schwebenden Fenster, während du redest. Beim Stopp ist der Rohtext sofort fertig; Aufräumen, Ersetzungen, Verlauf und Kopieren laufen wie gewohnt.
 
 - **Gladia:** *Solaria 1* (das einzige Live-Modell von Gladia). Unisono legt die Sitzung mit `POST /v2/live?region=eu-west` an, also in der EU-Region (die Voreinstellung von Gladia), und verbindet sich mit der Adresse aus der Antwort. Sprache und Fachbegriffe gehen mit; Pausen bestimmt Gladia (`endpointing`). Zum Beenden schickt Unisono `stop_recording`. Die Region gilt nur für Live; bei Dateien gibt Gladias Doku keine Region an, deshalb zeigt der Filter „EU“ Gladia weiterhin nicht.
-- **Modelle:** Mistral *Voxtral Mini Transcribe Realtime 3* (`voxtral-mini-transcribe-realtime-3-0`; das ältere 2602-Modell ist abgekündigt). Mistral erkennt die Sprache selbst und nimmt bei Echtzeit keine Fachbegriffe an. ElevenLabs *Scribe v2 Realtime*; Deepgram *Nova-3* (mit „Automatisch erkennen“ folgt es mehreren Sprachen), *Nova-2* und *Flux* (erkennt Sprechpausen). Bei Deepgram gilt die EU-Region aus „API-Keys“ auch live. Fachbegriffe gehen bei Nova-3 als Schlüsselbegriffe mit.
+- **Modelle:** Mistral *Voxtral Mini Transcribe Realtime 3* (`voxtral-mini-transcribe-realtime-3`; das ältere 2602-Modell ist abgekündigt). Mistral erkennt die Sprache selbst und nimmt bei Echtzeit keine Fachbegriffe an. ElevenLabs *Scribe v2 Realtime*; Deepgram *Nova-3* (mit „Automatisch erkennen“ folgt es mehreren Sprachen), *Nova-2* und *Flux* (erkennt Sprechpausen). Bei Deepgram gilt die EU-Region aus „API-Keys“ auch live. Fachbegriffe gehen bei Nova-3 als Schlüsselbegriffe mit.
 - **Ausfall:** Unisono nimmt nebenher wie immer auf. Bricht die Live-Verbindung ab oder kommt kein Text, wird die Aufnahme nach dem Stopp mit dem Modell aus „Modell“ transkribiert. Die Meldung nennt den Grund.
 - **Anmeldung:** Ein Browser kann bei Live-Verbindungen keinen Key im Header mitschicken. Deepgram nimmt ihn deshalb, wie für Browser dokumentiert, im Protokoll-Feld der Verbindung entgegen. Bei Gladia kommt die Adresse mit Token aus der Sitzungsanfrage. Für ElevenLabs und Mistral holt Unisono mit dem Key zuerst ein kurzlebiges Token (bei Mistral `POST /v1/client/sessions`, etwa 15 Minuten gültig, an das Modell gebunden) und öffnet die Verbindung nur damit; bei Mistral geht es als Subprotokoll `realtime` mit. Die Nachrichten (`session.update`, `input_audio.append`, `input_audio.flush`, `input_audio.end`, `transcription.text.delta`, `transcription.done`) sind die des offiziellen Python-SDKs von Mistral.
 - Das Audio geht als 16-kHz-PCM in Häppchen von etwa 0,1 Sekunden. Langdiktat ist bei „Live“ nicht nötig und ruht.
@@ -271,7 +271,7 @@ Unter **Einstellungen → Zusätzliche Module** lässt sich die **Meeting-Aufnah
 | ElevenLabs (Scribe) | `scribe_v2`, `scribe_v1` | Synchroner Upload an `/v1/speech-to-text` |
 | AssemblyAI | `universal-3-5-pro`, `universal-2` | Upload → `/v2/transcript` → Polling |
 | AssemblyAI (Sync-Modell) | `universal-3-5-pro-sync` | Eine Anfrage an `/v1/transcribe`, bis 20 Minuten und 256 MB, ohne Sprecher; derselbe Key und dieselbe Region wie AssemblyAI |
-| Mistral (Voxtral) | `voxtral-mini-transcribe-3-0`, `voxtral-small-transcribe-3-0` | Synchroner Upload an `/v1/audio/transcriptions` mit Sprechertrennung und Segment-Zeitstempeln (Sprache wird automatisch erkannt) |
+| Mistral (Voxtral) | `voxtral-mini-transcribe-3`, `voxtral-small-transcribe-3` | Synchroner Upload an `/v1/audio/transcriptions` mit Sprechertrennung und Segment-Zeitstempeln (Sprache wird automatisch erkannt) |
 
 Live mitschreiben geht mit ElevenLabs, Deepgram, Mistral und Gladia, siehe „Live mitschreiben (Echtzeit)“. Sprechererkennung (Diarization) ist bei diesen Anbietern aktivierbar; OpenAI bietet nach dem Aus von `gpt-4o-transcribe-diarize` keine mehr an. Die übrigen Engines liefern Text ohne Sprecher; der Haken ist bei ihnen gesperrt.
 
@@ -358,8 +358,8 @@ Quelle: die Preisseiten der Anbieter, abgerufen am 21.10.2026, aktualisiert am 1
 | Gladia | solaria-3 | 0,16 |
 | Gladia | solaria-1 | 0,27 |
 | OpenAI | gpt-transcribe | 0,2407 |
-| Mistral | voxtral-mini-transcribe-3-0 | 0,1872 |
-| Mistral | voxtral-small-transcribe-3-0 | 0,214 |
+| Mistral | voxtral-mini-transcribe-3 | 0,1872 |
+| Mistral | voxtral-small-transcribe-3 | 0,214 |
 | ElevenLabs | scribe_v2 | 0,1783 |
 | ElevenLabs | scribe_v3 | 0,1783 |
 | Deepgram | nova-3 | 0,23 |
@@ -383,7 +383,7 @@ Quelle: die Preisseiten der Anbieter, abgerufen am 21.10.2026, aktualisiert am 1
 | Deepgram | flux-general-multi | 0,4173 |
 | ElevenLabs | scribe_v2_realtime | 0,1962 |
 | ElevenLabs | scribe_v3_live | 0,1962 |
-| Mistral | voxtral-mini-transcribe-realtime-3-0 | 0,428 |
+| Mistral | voxtral-mini-transcribe-realtime-3 | 0,428 |
 | Gladia | solaria-1 | 0,68 |
 
 ### Text-Modelle (Aufräumen, Umformulieren, Zusammenfassen)
