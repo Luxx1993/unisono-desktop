@@ -47,9 +47,10 @@ window.Unisono = window.Unisono || {};
         models: [
             // Voxtral 3 (Oktober 2026): Mini ist der Standard, Small am genauesten. voxtral-mini-latest zeigt auf
             // voxtral-mini-2602, seit 31.10.2026 abgekündigt und ab 30.04.2027 abgeschaltet; wer es gewählt hatte,
-            // landet beim ersten Modell der Liste.
-            { id: 'voxtral-mini-transcribe-3-0', name: 'Voxtral Mini Transcribe 3' },
-            { id: 'voxtral-small-transcribe-3-0', name: 'Voxtral Small Transcribe 3 (genauestes Modell)' }
+            // landet beim ersten Modell der Liste. Die API nimmt die Namen ohne „-0“; die -3-0-Namen aus Mistrals
+            // Modelltabelle lehnt sie mit „Invalid model“ ab (eine alte Wahl landet ebenfalls beim ersten Modell).
+            { id: 'voxtral-mini-transcribe-3', name: 'Voxtral Mini Transcribe 3' },
+            { id: 'voxtral-small-transcribe-3', name: 'Voxtral Small Transcribe 3 (genauestes Modell)' }
         ],
         keyUrl: 'https://console.mistral.ai/api-keys',
         keyGuide: {

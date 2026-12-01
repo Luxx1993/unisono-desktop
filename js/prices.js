@@ -46,8 +46,8 @@
         'gladia|solaria-3': p(0.16),
         'gladia|solaria-1': p(0.27),
         'openai|gpt-transcribe': p(0.2407),
-        'mistral|voxtral-mini-transcribe-3-0': p(0.1872),
-        'mistral|voxtral-small-transcribe-3-0': p(0.214),
+        'mistral|voxtral-mini-transcribe-3': p(0.1872),
+        'mistral|voxtral-small-transcribe-3': p(0.214),
         'elevenlabs|scribe_v2': p(0.1783),
         'elevenlabs|scribe_v3': p(0.1783),
         'deepgram|nova-3': p(0.23),
@@ -70,7 +70,7 @@
         'deepgram|flux-general-multi': p(0.4173),
         'elevenlabs|scribe_v2_realtime': p(0.1962),
         'elevenlabs|scribe_v3_live': p(0.1962),
-        'mistral|voxtral-mini-transcribe-realtime-3-0': p(0.428),
+        'mistral|voxtral-mini-transcribe-realtime-3': p(0.428),
         'gladia|solaria-1': p(0.68)
     };
 
