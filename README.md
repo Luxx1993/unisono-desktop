@@ -20,7 +20,7 @@
 - **Transkribieren:** [Fortschritt](#fortschritt-während-der-transkription), [Player und Redezeit](#player-sprecherspur-und-redezeit), [Suchen und Ersetzen](#suchen--ersetzen), [Mikrofonaufnahme](#mikrofonaufnahme), [Segment-Editor](#segment-editor), [Export](#export), [Fachbegriffe](#fachbegriffe)
 - **Danach:** [Archiv](#archiv), [Projekte, Protokolle und Aufgaben](#projekte-protokolle-und-aufgaben), [Meeting-Aufnahme](#meeting-aufnahme-modul)
 - **Anbieter und Preise:** [Anbieter und Modelle](#anbieter--modelle), [Grenzen](#grenzen-der-anbieter), [Preise](#preise-der-spracherkennung), [Preisvergleich API oder Abo](#preisvergleich-api-oder-abo)
-- [Handy und Tablet](#handy-und-tablet) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
+- [Handy und Tablet](#handy-und-tablet) · [Konto und Sync](#konto-und-sync-optional) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
 
 ## Auf einen Blick
 
@@ -46,7 +46,7 @@
 **Rundherum**
 - **Läuft einfach so:** `index.html` per Doppelklick öffnen. Kein Node.js, kein Server, keine Installation, keine Verbindung zu Google Fonts. Ideal für Dienstrechner.
 - **Hell und Dunkel,** fest oder wie im Betriebssystem eingestellt.
-- **Datenschutz:** Keys, Transkript und Einstellungen bleiben in deinem Browser und lassen sich dort jederzeit löschen.
+- **Datenschutz:** Keys, Transkript und Einstellungen bleiben in deinem Browser und lassen sich dort jederzeit löschen. Wer möchte, meldet sich an und hat Transkripte, Diktate, Glossar und Einstellungen auf allen Geräten (Audio und Keys bleiben lokal).
 
 ## Schnellstart
 
@@ -72,7 +72,7 @@ Links steht die Seitenleiste. Auf dem Handy gibt es unten eine Tab-Leiste mit Da
 | **Projekte** | Projekte mit den Personen, die immer wieder vorkommen. Siehe „Projekte, Protokolle und Aufgaben“. |
 | **Fachbegriffe** | Begriffsliste mit Import und Export, dazu Ersetzungsregeln für das Diktat. |
 | **API-Keys** | Keys aller Anbieter, jeweils mit **Prüfen**, **Entfernen** und der Anleitung „So bekommst du einen Key“. Filter wie in der Android-App: Transkription, Umformulierung, Echtzeit, EU. |
-| **Einstellungen** | Darstellung (Hell, Dunkel, Wie System), zusätzliche Module (Meeting-Aufnahme) sowie Daten und Datenschutz: Keys, Transkript, Archiv, Projekte, Aufnahme-Sicherung, Diktat-Verlauf und Diktat-Statistik einzeln löschen oder alles zurücksetzen. |
+| **Einstellungen** | Darstellung (Hell, Dunkel, Wie System), zusätzliche Module (Meeting-Aufnahme), Konto und Sync (freiwillig, siehe „Konto und Sync“) sowie Daten und Datenschutz: alles als JSON sichern; Keys, Transkript, Archiv, Projekte, Aufnahme-Sicherung, Diktat-Verlauf und Diktat-Statistik einzeln löschen oder alles zurücksetzen. |
 
 Unten in der Seitenleiste stehen die Engines mit hinterlegtem Key. Auf den Seiten „Transkribieren“, „Diktat“ und bei der Zusammenfassung zeigen die Auswahllisten nur Anbieter mit Key; ein neu gespeicherter Key erscheint sofort.
 
@@ -586,11 +586,34 @@ Auf schmalen Bildschirmen ersetzt eine Tab-Leiste unten die Seitenleiste, Karten
   </tr>
 </table>
 
+## Konto und Sync (optional)
+
+Unter **Einstellungen → Konto und Sync** kann man sich anmelden: mit Google, mit E-Mail und Passwort (mit „Passwort vergessen?“) oder mit einem Anmeldelink per E-Mail. Ohne Konto ändert sich nichts.
+
+- **Was mitkommt:** Archiv-Transkripte (Segmente, Sprecher, Merker, Aufgaben, Zusammenfassung), Diktat-Verlauf, Fachbegriffe und Ersetzungen, Projekte mit Personen, eigene Diktat-Stile, Diktat-Statistik und Einstellungen.
+- **Was nie mitkommt:** Audio (Archiv, Warteschlange, Aufnahme-Sicherung) und API-Keys. Die Roh-Antwort eines Anbieters bleibt lokal, wenn ein Transkript sonst über 3,5 MB groß würde.
+- **Erster Login:** Unisono fragt einmal, ob die Daten dieses Browsers ins Konto übernommen werden. Was schon im Konto ist, bleibt und kommt dazu. Bis dahin ist der Abgleich aus. Ein Browser ohne eigene Daten übernimmt still, was im Konto ist.
+- **Abgleich:** Der Browser bleibt die Arbeitskopie und funktioniert auch offline. Änderungen gehen ein paar Sekunden später ins Konto; was andere Geräte geändert haben, kommt beim Öffnen des Tabs und alle zwei Minuten. Bei einem Konflikt gewinnt die neuere Bearbeitung, Löschen wird an alle Geräte weitergegeben. Fachbegriffe und Ersetzungen werden bei gleichzeitigen Änderungen zusammengeführt. Einstellungen von einem anderen Gerät wirken nach dem Neuladen.
+- **Sichern:** **Einstellungen → Daten und Datenschutz → Sicherung aller Daten** speichert alles (ohne Keys und Audio) als JSON-Datei, mit und ohne Konto.
+- **Nur in der Web-Version:** Als Datei geöffnet (`file://`) kann sich der Browser nicht anmelden.
+
+### Einrichtung (Supabase)
+
+Das Konto läuft über [Supabase](https://supabase.com). Projekt-URL und Publishable Key stehen in `js/cloud-config.js`. Beide sind öffentlich; was ein Browser darf, regelt Row Level Security in der Datenbank. Den **Secret Key** (`sb_secret_…`) bzw. `service_role`-Key nie in die App, ins Repository oder in einen Browser geben.
+
+1. **Tabellen anlegen:** den Inhalt von `supabase/migrations/20261208120000_unisono_sync.sql` im Supabase-Dashboard unter **SQL Editor** einmal ausführen (oder `supabase db push` mit der Supabase-CLI). Es entstehen `transcripts`, `dictations`, `glossary` und `settings`, jede mit Row Level Security: nur angemeldete Nutzer, nur eigene Zeilen.
+2. **Anmeldearten:** unter **Authentication → Sign In / Providers** ist „Email“ (Passwort und Anmeldelink) an; für Google dort **Google** einschalten und Client ID und Secret aus der Google Cloud Console eintragen (OAuth-Client vom Typ *Web application*, Rückruf-Adresse von der Google-Seite in Supabase).
+3. **Adressen:** unter **Authentication → URL Configuration** als *Site URL* `https://unisono-app-seven.vercel.app` eintragen, unter *Redirect URLs* `https://unisono-app-seven.vercel.app/**`, für die Vorschauen der Pull Requests `https://*-lukas-ba13.vercel.app/**` und für lokales Testen `http://localhost:*/**`.
+4. **E-Mails:** Ohne eigenen Mailserver schickt Supabase Bestätigungs-, Anmelde- und Passwort-Mails nur an Mitglieder des Supabase-Teams und höchstens 2 pro Stunde. Für andere Nutzer unter **Authentication → SMTP** einen Mailanbieter eintragen.
+
+Prüfen lässt sich die Migration ohne Supabase gegen ein lokales Postgres: `bash tests/supabase/run.sh` (legt Tabellen an und prüft, dass Nutzer B nichts von Nutzer A sieht oder ändert und ohne Anmeldung nichts geht).
+
 ## Datenschutz
 
 - Es gibt keinen Server von Unisono. Audio und Keys gehen nur an den Anbieter, den du auswählst.
+- Mit Konto (freiwillig) liegen Transkripte, Diktate, Glossar und Einstellungen zusätzlich in deinem Supabase-Konto, geschützt durch Row Level Security. Audio und API-Keys verlassen den Browser auch dann nicht.
 - API-Keys, Anbieter-Einstellungen (Region, Adressen), Projekte mit Personen, das zuletzt bearbeitete Transkript, Fachbegriffe, Ersetzungen, eigene Diktat-Stile, der Diktat-Verlauf, die Diktat-Statistik und Einstellungen liegen im `localStorage` dieses Browsers; die Sicherung einer laufenden Aufnahme sowie Archiv und Warteschlange (Transkripte, bei Warteschlangen-Aufnahmen auch das Audio) liegen in IndexedDB.
-- Alles lässt sich unter **Einstellungen → Daten und Datenschutz** einzeln löschen oder komplett zurücksetzen.
+- Alles lässt sich unter **Einstellungen → Daten und Datenschutz** einzeln löschen, als JSON sichern oder komplett zurücksetzen. Die Daten im Konto löscht **Einstellungen → Konto und Sync → Daten im Konto löschen**.
 - API-Keys im Browser sind nur für den eigenen, privaten Gebrauch gedacht – die Seite nicht mit eingetragenen Keys öffentlich hosten.
 
 ## Projektstruktur
@@ -626,9 +649,15 @@ js/orbs.js              Kugeln Wolke (WebGL-Shader) und Welle (Canvas) wie im An
 js/dictation-mini.js    Schwebendes Fenster (Document Picture-in-Picture) für das Diktat
 js/archive-core.js      Archiv ohne Seite: Einträge, Suche, Kennzahlen (mit Node testbar)
 js/archive.js           Archiv und Warteschlange „später transkribieren“ (IndexedDB) mit der Seite „Archiv“
-tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime und prices
+js/sync-core.js         Abgleich ohne Seite: was hoch und runter geht, Konflikte, Glossar zusammenführen, Sicherung (mit Node testbar)
+js/cloud.js             Konto und Sync: Anmeldung (Supabase Auth), einmaliger Import, Abgleich, Daten im Konto löschen
+js/cloud-config.js      Projekt-URL und Publishable Key von Supabase (öffentlich)
+js/backup.js            „Sicherung aller Daten“ als JSON
+js/vendor/              supabase-js 2.119.2 (MIT), fest im Repository, weil es keinen Build-Schritt gibt
+supabase/migrations/    SQL der Tabellen mit Row Level Security
+tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices und sync-core; `bash tests/supabase/run.sh` für die Migration
 js/appearance.js        Hell, Dunkel oder wie System, wird vor dem ersten Zeichnen gesetzt
-js/settings.js          Seite „Einstellungen“: Darstellung, Daten löschen
+js/settings.js          Seite „Einstellungen“: Darstellung, Daten löschen (Konto und Sicherung: cloud.js, backup.js)
 js/app.js               Seiten, Keys, Engine-Auswahl, Datei-Upload, Ablauf der Transkription
 js/apis/common.js       Gemeinsame HTTP-Helfer: Upload mit Fortschritt, Polling, Abbrechen
 js/apis/*.js            Je ein Modul pro Engine (Gladia, ElevenLabs, AssemblyAI, Mistral, weitere in dictation-engines.js, KI in llm.js)

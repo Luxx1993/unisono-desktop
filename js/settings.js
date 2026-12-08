@@ -118,17 +118,20 @@ window.Unisono = window.Unisono || {};
     async function clearRecordings() {
         if (!confirm('Die Sicherung der unterbrochenen Aufnahme endgültig löschen?')) return;
         await S.recorder.discardBackup();
-        await new Promise(resolve => { try { const r = indexedDB.deleteDatabase('unisono-archive'); r.onsuccess = r.onerror = r.onblocked = resolve; } catch (_) { resolve(); } });
         S.ui.setStatus('Aufnahme-Sicherung gelöscht.', 'success');
         refreshData();
     }
 
     async function resetAll() {
         if (S.recorder.isActive() || S.dictation.isActive()) return S.ui.setStatus('Bitte zuerst die laufende Aufnahme beenden.', 'error');
-        if (!confirm('Wirklich alles löschen – Keys, Transkript, Archiv mit Warteschlange, Projekte, Aufnahme-Sicherung, Fachbegriffe, Ersetzungen, Diktat-Verlauf, Diktat-Statistik und Einstellungen?')) return;
+        if (!confirm('Wirklich alles in diesem Browser löschen – Keys, Transkript, Archiv mit Warteschlange, Projekte, Aufnahme-Sicherung, Fachbegriffe, Ersetzungen, Diktat-Verlauf, Diktat-Statistik und Einstellungen? Ein angemeldetes Konto wird abgemeldet, seine Daten bleiben im Konto.')) return;
+        await S.cloud?.signOutLocal?.();
         S.state.clear();
         $('vocab-text').value = '';
         await S.recorder.discardBackup();
+        // The archive with its queue, as the question says. (This line used to sit in clearRecordings,
+        // where it threw the whole archive away when only the recording backup was meant.)
+        await new Promise(resolve => { try { const r = indexedDB.deleteDatabase('unisono-archive'); r.onsuccess = r.onerror = r.onblocked = resolve; } catch (_) { resolve(); } });
         try {
             Object.keys(localStorage).filter(k => k.startsWith('unisono_')).forEach(k => localStorage.removeItem(k));
         } catch (_) {}

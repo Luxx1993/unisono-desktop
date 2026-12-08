@@ -866,6 +866,8 @@ window.Unisono = window.Unisono || {};
         const firstVisit = !allKeyIds().some(isConfigured);
         const restored = S.state.restore();
         S.archive.init();
+        S.backup.init();
+        S.cloud.init();
         updateTranscriptView();
         if (firstVisit) {
             switchView('keys');
