@@ -45,6 +45,13 @@
     <script src="js/people.js" defer></script>
     <script src="js/tasks.js" defer></script>
     <script src="js/settings.js" defer></script>
+    <script src="js/vendor/supabase-js-2.119.2.js" defer></script>
+    <script src="js/cloud-config.js" defer></script>
+    <script src="js/sync-core.js" defer></script>
+    <script src="js/key-vault-core.js" defer></script>
+    <script src="js/key-sync.js" defer></script>
+    <script src="js/cloud.js" defer></script>
+    <script src="js/backup.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -252,7 +259,7 @@
                         </section>
                         <section class="card" aria-labelledby="privacy-title">
                             <h2 id="privacy-title" class="t-label">Datenschutz</h2>
-                            <p class="t-small muted">Audio und Keys gehen nur an die gewählte Engine. Keys und bearbeitete Transkripte bleiben in diesem Browser, bis du sie exportierst oder löschst.</p>
+                            <p class="t-small muted">Audio und Keys gehen nur an die gewählte Engine und bleiben in diesem Browser. Transkripte bleiben ebenfalls hier, außer du meldest dich unter Einstellungen › Konto und Sync an.</p>
                         </section>
                     </aside>
                 </div>
@@ -834,10 +841,100 @@
                     <p class="t-small muted">Erscheint auf der Seite „Aufnahme“. Der Code dafür wird erst geladen, wenn du das Modul benutzt.</p>
                 </section>
 
+                <section class="card narrow-card" aria-labelledby="account-title">
+                    <h2 id="account-title" class="t-label">Konto und Sync</h2>
+                    <p class="t-small muted">Freiwillig. Mit Konto sind Transkripte, Diktate, Glossar und Einstellungen auf allen deinen Geräten gleich. API-Keys nur, wenn du sie mit einem eigenen Sync-Passwort verschlüsselst. Audio bleibt immer in diesem Browser. Ohne Konto funktioniert alles wie bisher.</p>
+                    <p id="account-unavailable" class="t-small muted hidden"></p>
+
+                    <div id="account-signed-out" class="account-panel hidden">
+                        <button type="button" id="account-google" class="btn-secondary is-wide">Mit Google anmelden</button>
+                        <p class="t-small muted account-or">oder mit E-Mail</p>
+                        <div class="field">
+                            <label for="account-email">E-Mail</label>
+                            <input type="email" id="account-email" class="input" autocomplete="email" spellcheck="false">
+                        </div>
+                        <div class="field">
+                            <label for="account-password">Passwort</label>
+                            <input type="password" id="account-password" class="input" autocomplete="current-password" minlength="6">
+                        </div>
+                        <div class="account-actions">
+                            <button type="button" id="account-signin" class="btn-primary">Anmelden</button>
+                            <button type="button" id="account-signup" class="btn-secondary">Konto erstellen</button>
+                        </div>
+                        <div class="account-actions">
+                            <button type="button" id="account-magic" class="btn-text">Anmeldelink per E-Mail (ohne Passwort)</button>
+                            <button type="button" id="account-forgot" class="btn-text">Passwort vergessen?</button>
+                        </div>
+                    </div>
+
+                    <div id="account-recovery" class="account-panel hidden">
+                        <div class="field">
+                            <label for="account-new-password">Neues Passwort</label>
+                            <input type="password" id="account-new-password" class="input" autocomplete="new-password" minlength="6">
+                        </div>
+                        <div class="account-actions">
+                            <button type="button" id="account-save-password" class="btn-primary">Passwort speichern</button>
+                        </div>
+                    </div>
+
+                    <div id="account-signed-in" class="account-panel hidden">
+                        <div>
+                            <p class="data-title">Angemeldet als <span id="account-user"></span></p>
+                            <p id="account-sync-status" class="t-small muted" aria-live="polite"></p>
+                        </div>
+                        <div id="account-import" class="notice hidden">
+                            <span class="status-dot is-info" aria-hidden="true"></span>
+                            <p id="account-import-text" class="t-small"></p>
+                            <div class="notice-actions">
+                                <button type="button" id="account-import-ok" class="btn-primary">Übernehmen</button>
+                                <button type="button" id="account-import-later" class="btn-text">Später</button>
+                            </div>
+                        </div>
+                        <div id="keysync" class="keysync hidden">
+                            <p class="data-title">API-Keys</p>
+                            <p id="keysync-status" class="t-small muted" aria-live="polite"></p>
+                            <div id="keysync-form" class="account-panel hidden">
+                                <div class="field">
+                                    <label id="keysync-password-label" for="keysync-password">Sync-Passwort</label>
+                                    <input type="password" id="keysync-password" class="input" autocomplete="new-password" minlength="10">
+                                </div>
+                                <div id="keysync-repeat-field" class="field">
+                                    <label for="keysync-repeat">Sync-Passwort wiederholen</label>
+                                    <input type="password" id="keysync-repeat" class="input" autocomplete="new-password" minlength="10">
+                                </div>
+                                <p id="keysync-hint" class="t-small muted"></p>
+                                <div class="account-actions">
+                                    <button type="button" id="keysync-submit" class="btn-primary">Entsperren</button>
+                                    <button type="button" id="keysync-cancel" class="btn-text">Abbrechen</button>
+                                    <button type="button" id="keysync-forgot" class="btn-text">Sync-Passwort vergessen?</button>
+                                </div>
+                            </div>
+                            <div class="account-actions">
+                                <button type="button" id="keysync-setup" class="btn-secondary is-small">Verschlüsselt im Konto ablegen</button>
+                                <button type="button" id="keysync-change" class="btn-text">Sync-Passwort ändern</button>
+                                <button type="button" id="keysync-forget" class="btn-text">Auf diesem Gerät vergessen</button>
+                                <button type="button" id="keysync-stop" class="btn-text is-danger">Key-Sync beenden</button>
+                            </div>
+                        </div>
+                        <div class="account-actions">
+                            <button type="button" id="account-sync-now" class="btn-secondary is-small">Jetzt abgleichen</button>
+                            <button type="button" id="account-signout" class="btn-text">Abmelden</button>
+                            <button type="button" id="account-delete-cloud" class="btn-text is-danger">Daten im Konto löschen</button>
+                        </div>
+                    </div>
+                </section>
+
                 <section class="card narrow-card" aria-labelledby="data-title">
                     <h2 id="data-title" class="t-label">Daten und Datenschutz</h2>
-                    <p class="t-small muted">Unisono hat keinen eigenen Server. Audio und Keys gehen nur an den Anbieter, den du auswählst. Alles andere bleibt in diesem Browser. Hier kannst du es löschen.</p>
+                    <p class="t-small muted">Audio und Keys gehen nur an den Anbieter, den du auswählst, und bleiben in diesem Browser. Alles andere bleibt ebenfalls hier, außer du meldest dich oben mit einem Konto an. Hier kannst du es sichern oder löschen.</p>
                     <div class="data-list">
+                        <div class="data-row">
+                            <div class="min-w-0">
+                                <p class="data-title">Sicherung aller Daten</p>
+                                <p class="t-small muted">Eine JSON-Datei mit Archiv, offenem Transkript, Diktat-Verlauf, Fachbegriffen, Ersetzungen, Projekten und Einstellungen. Ohne API-Keys und Audio.</p>
+                            </div>
+                            <button type="button" id="export-all" class="btn-text">Exportieren</button>
+                        </div>
                         <div class="data-row">
                             <div class="min-w-0">
                                 <p class="data-title">API-Keys</p>
@@ -896,7 +993,7 @@
                         <div class="data-row">
                             <div class="min-w-0">
                                 <p class="data-title">Alles zurücksetzen</p>
-                                <p class="t-small muted">Löscht Keys, Transkript, Archiv, Projekte, Aufnahme-Sicherung, Fachbegriffe, Ersetzungen, Diktat-Verlauf, Diktat-Statistik und alle Einstellungen. Die Seite lädt danach neu.</p>
+                                <p class="t-small muted">Löscht in diesem Browser Keys, Transkript, Archiv, Projekte, Aufnahme-Sicherung, Fachbegriffe, Ersetzungen, Diktat-Verlauf, Diktat-Statistik und alle Einstellungen und meldet ein Konto ab. Die Daten im Konto bleiben. Die Seite lädt danach neu.</p>
                             </div>
                             <button type="button" id="reset-all" class="btn-text is-danger">Zurücksetzen</button>
                         </div>

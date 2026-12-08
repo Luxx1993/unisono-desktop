@@ -1168,6 +1168,20 @@ window.Unisono = window.Unisono || {};
         historyCount: () => history.length, clearHistory,
         statsCount: () => stats.dictations + stats.rewordings, clearStats,
         getRules: () => rules.map(r => ({ ...r })),
+        // Account sync (cloud.js): the history and the replacement rules as they are, and taking
+        // over what changed on another device.
+        getHistory: () => history.map(e => ({ ...e })),
+        setHistory(list) {
+            history = core.sanitizeHistory([...list].sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)));
+            write(HISTORY_KEY, history);
+            renderHistory();
+            S.settings?.refresh();
+        },
+        setRules(list) {
+            rules = core.sanitizeRules(list);
+            write(REPLACEMENTS_KEY, rules);
+            renderRules();
+        },
         // For the floating window
         on, getState, down: onDown, up: onUp, cancel, setStyle, setTask, keyDown, keyUp,
         reword: rewordTyped,

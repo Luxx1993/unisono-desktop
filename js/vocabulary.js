@@ -159,5 +159,22 @@ window.Unisono = window.Unisono || {};
         return parse($('vocab-text').value).length;
     }
 
-    S.vocabulary = { init, getTerms, transcriptionTerms, prepare, describe, onChange, parse, count, isEnabled };
+    // Account sync (cloud.js): the list exactly as typed, and taking over a version from another device.
+    const getText = () => $('vocab-text').value;
+    function setText(text) {
+        $('vocab-text').value = text || '';
+        save();
+        updateCount();
+        for (const fn of listeners) fn();
+    }
+
+    // The switch as well: this module writes it again when the page is left, so a value taken over
+    // from another device has to reach the checkbox, not just the storage.
+    function setEnabled(on) {
+        $('vocab-enabled').checked = !!on;
+        save();
+        for (const fn of listeners) fn();
+    }
+
+    S.vocabulary = { init, getTerms, transcriptionTerms, prepare, describe, onChange, parse, count, isEnabled, getText, setText, setEnabled };
 })(window.Unisono);

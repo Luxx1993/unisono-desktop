@@ -111,6 +111,7 @@ window.Unisono = window.Unisono || {};
             await put('transcripts', entry);
             upsert(entry);
             render();
+            notifyChange();
         } catch (_) { /* storage full or unavailable: editing goes on */ }
     }
 
@@ -139,16 +140,17 @@ window.Unisono = window.Unisono || {};
 
     async function deleteEntry(id) {
         const entry = entries.find(e => e.id === id);
-        if (!entry || !confirm(`„${entry.title}“ aus dem Archiv löschen?`)) return;
+        if (!entry || !confirm(`„${entry.title}“ aus dem Archiv löschen?${accountNote()}`)) return;
         await remove('transcripts', id).catch(() => {});
         await remove('audio', id).catch(() => {});
         entries = entries.filter(e => e.id !== id);
         if (currentId === id) { currentId = null; rememberCurrent(); }
         render();
+        notifyChange();
     }
 
     async function clearAll() {
-        if (!entries.length || !confirm('Das ganze Archiv in diesem Browser löschen? Das geöffnete Transkript bleibt offen.')) return;
+        if (!entries.length || !confirm(`Das ganze Archiv löschen? Das geöffnete Transkript bleibt offen.${accountNote()}`)) return;
         for (const e of entries) {
             await remove('transcripts', e.id).catch(() => {});
             await remove('audio', e.id).catch(() => {});
@@ -158,6 +160,7 @@ window.Unisono = window.Unisono || {};
         rememberCurrent();
         render();
         S.settings?.refresh();
+        notifyChange();
     }
 
     async function flush() {
@@ -222,6 +225,7 @@ window.Unisono = window.Unisono || {};
                     await put('audio', { blob: item.blob, name: item.name, type: item.type }, entry.id);
                     await put('transcripts', entry);
                     upsert(entry);
+                    notifyChange();
                     await removePending(item.id);
                     S.ui.setStatus(`„${entry.title}“ wurde nachträglich transkribiert und liegt im Archiv.`, 'success');
                 } catch (err) {
@@ -342,8 +346,46 @@ window.Unisono = window.Unisono || {};
         processQueue();
     }
 
+    // --- Account sync (cloud.js) --------------------------------------------------------------------
+    // The archive stays the place where transcripts live; the sync reads all entries and writes the
+    // ones that changed on another device. The audio never leaves this browser.
+    const changeListeners = new Set();
+    const notifyChange = () => { for (const fn of changeListeners) fn(); };
+    const accountNote = () => S.cloud?.isSyncing() ? ' Auch in deinem Konto und auf deinen anderen Geräten.' : '';
+
+    async function allEntries() {
+        await open();
+        return getAll('transcripts');
+    }
+
+    // An entry changed on another device. The open transcript is only replaced while nothing typed
+    // here is still waiting to be saved; otherwise false, and the sync tries again next time.
+    async function applyRemote(entry) {
+        if (!entry?.id) return false;
+        if (entry.id === currentId) {
+            if (saveTimer) return false;
+            S.state.loadProject(entry.data);
+            S.summary.setText(entry.data?.summary);
+        }
+        await put('transcripts', entry);
+        upsert(entry);
+        render();
+        return true;
+    }
+
+    // Deleted on another device. The transcript that is open here stays (false: try again later).
+    async function removeRemote(id) {
+        if (id === currentId) return false;
+        await remove('transcripts', id).catch(() => {});
+        await remove('audio', id).catch(() => {});
+        entries = entries.filter(e => e.id !== id);
+        render();
+        return true;
+    }
+
     S.archive = {
         init, startNew, enqueue, processQueue,
+        allEntries, applyRemote, removeRemote, onChange: fn => changeListeners.add(fn),
         isAvailable: () => available,
         count: () => entries.length,
         pendingCount: () => pending.length,
