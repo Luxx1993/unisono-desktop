@@ -157,7 +157,10 @@ window.Unisono = window.Unisono || {};
         return keys[id] || '';
     }
 
+    const keyListeners = new Set();
+
     function keysChanged() {
+        for (const fn of keyListeners) fn();
         renderKeyStatus();
         selectProvider(selectedProvider, { keepModel: true });
         S.settings.refresh();
@@ -808,6 +811,13 @@ window.Unisono = window.Unisono || {};
     // --- Init ---
     function init() {
         S.ui = { setStatus, hideStatus, showError, copy, getKey, hasKey: isConfigured };
+        // For the encrypted key sync (key-sync.js): which keys exist, their values, taking one over.
+        S.keys = {
+            ids: allKeyIds,
+            get: id => keys[id] || '',
+            set(id, value) { storeKey(id, value || ''); renderKeyCards(); keysChanged(); },
+            onChange: fn => keyListeners.add(fn)
+        };
         S.app = { hasFile: () => !!currentFile, getFile: () => currentFile, loadFile: handleFile, switchView, openSettings: tab => S.settings.open(tab) };
 
         refreshLlmKeys();
@@ -867,6 +877,7 @@ window.Unisono = window.Unisono || {};
         const restored = S.state.restore();
         S.archive.init();
         S.backup.init();
+        S.keySync.init();
         S.cloud.init();
         updateTranscriptView();
         if (firstVisit) {

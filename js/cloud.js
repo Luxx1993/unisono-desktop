@@ -331,6 +331,9 @@ window.Unisono = window.Unisono || {};
                 });
                 const g = await syncGlossary();
                 const settingsApplied = await syncSettings(initial);
+                // Encrypted API keys, if set up and unlocked on this device. A problem there (e.g. its
+                // table is missing) is shown in its own line and does not fail the rest of the sync.
+                try { await S.keySync?.sync(); } catch (err) { S.keySync?.fail(err); }
                 state.lastRun = iso();
                 saveState();
                 lastError = '';
@@ -358,6 +361,7 @@ window.Unisono = window.Unisono || {};
 
     function startSync() {
         stopSync();
+        S.keySync?.attach({ client, user });
         intervalTimer = setInterval(() => { if (document.visibilityState === 'visible') runSync(); }, SYNC_INTERVAL_MS);
         runSync();
     }
@@ -512,7 +516,7 @@ window.Unisono = window.Unisono || {};
 
     async function deleteCloudData() {
         if (!user) return;
-        if (!confirm('Alle Daten in deinem Konto löschen (Transkripte, Diktate, Glossar, Einstellungen)? '
+        if (!confirm('Alle Daten in deinem Konto löschen (Transkripte, Diktate, Glossar, Einstellungen und verschlüsselte API-Keys)? '
             + 'Die Daten in diesem Browser und auf anderen Geräten bleiben dort erhalten. Das Konto selbst bleibt bestehen.')) return;
         await withBusy('delete', async () => {
             stopSync();
@@ -521,8 +525,12 @@ window.Unisono = window.Unisono || {};
                 const { error } = await client.from(table).delete().eq('user_id', user.id);
                 if (error) throw new Error(describeError(error));
             }
+            // The key vault comes with its own migration; a project without it has nothing to delete there.
+            const vault = await client.from('key_vault').delete().eq('user_id', user.id);
+            if (vault.error && vault.error.code !== 'PGRST205' && vault.error.code !== '42P01') throw new Error(describeError(vault.error));
             state = freshState();
             saveState();
+            S.keySync?.attach(null);
             S.ui.setStatus('Daten im Konto gelöscht. Der Abgleich ist pausiert, bis du die Daten dieses Browsers wieder übernimmst.', 'success');
             renderImport(await localSummary());
         });
@@ -575,6 +583,7 @@ window.Unisono = window.Unisono || {};
         else status = 'Noch nicht abgeglichen.';
         $('account-sync-status').textContent = status;
         $('account-import').classList.toggle('hidden', !!state?.imported || $('account-import-text').textContent === '');
+        S.keySync?.render();
     }
 
     function init() {
@@ -598,7 +607,7 @@ window.Unisono = window.Unisono || {};
                 }
                 if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'PASSWORD_RECOVERY') cleanUrl();
                 if (user && user.id !== previous) afterSignIn();
-                if (!user && previous) { stopSync(); state = null; recovering = false; }
+                if (!user && previous) { stopSync(); state = null; recovering = false; S.keySync?.attach(null); }
                 render();
             }, 0);
         });
@@ -627,6 +636,7 @@ window.Unisono = window.Unisono || {};
         // Changes here go up a few seconds later; coming back to the tab fetches what changed elsewhere.
         S.archive.onChange(scheduleSync);
         S.vocabulary.onChange(scheduleSync);
+        S.keys?.onChange(scheduleSync);
         document.addEventListener('visibilitychange', () => { if (isSyncing()) runSync(); });
         window.addEventListener('online', () => { if (isSyncing()) runSync(); });
     }

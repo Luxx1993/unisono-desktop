@@ -132,6 +132,8 @@ window.Unisono = window.Unisono || {};
         // The archive with its queue, as the question says. (This line used to sit in clearRecordings,
         // where it threw the whole archive away when only the recording backup was meant.)
         await new Promise(resolve => { try { const r = indexedDB.deleteDatabase('unisono-archive'); r.onsuccess = r.onerror = r.onblocked = resolve; } catch (_) { resolve(); } });
+        // The device keys of the encrypted key sync.
+        await new Promise(resolve => { try { const r = indexedDB.deleteDatabase('unisono-vault'); r.onsuccess = r.onerror = r.onblocked = resolve; } catch (_) { resolve(); } });
         try {
             Object.keys(localStorage).filter(k => k.startsWith('unisono_')).forEach(k => localStorage.removeItem(k));
         } catch (_) {}

@@ -17,6 +17,8 @@ insert into public.transcripts (id, version, entry) values ('ar-1', now(), '{"ti
 insert into public.dictations (id, version, entry) values ('d-1', now(), '{"text":"Hallo"}');
 insert into public.glossary (kind, content, version) values ('terms', '"Estrich"', now());
 insert into public.settings (sections) values ('{"appearance":{"value":"dark","at":"2026-12-08T10:00:00Z"}}');
+insert into public.key_vault (kdf_salt, kdf_iterations, verifier, keys)
+    values ('AAAAAAAAAAAAAAAAAAAAAA==', 600000, '{"iv":"x","ct":"y"}', '{"gladia":{"iv":"a","ct":"b","at":"2026-12-09T10:00:00Z"}}');
 
 do $$ begin
     if (select count(*) from public.transcripts) <> 1 then raise exception 'A sieht sein Transkript nicht'; end if;
@@ -32,7 +34,9 @@ do $$ begin
     if (select count(*) from public.dictations) <> 0 then raise exception 'B sieht Diktate von A'; end if;
     if (select count(*) from public.glossary) <> 0 then raise exception 'B sieht das Glossar von A'; end if;
     if (select count(*) from public.settings) <> 0 then raise exception 'B sieht Einstellungen von A'; end if;
+    if (select count(*) from public.key_vault) <> 0 then raise exception 'B sieht den Key-Tresor von A'; end if;
 end $$;
+update public.key_vault set keys = '{}' where user_id = '11111111-1111-1111-1111-111111111111';
 update public.transcripts set entry = '{"title":"gehackt"}' where id = 'ar-1';
 delete from public.dictations where id = 'd-1';
 
@@ -54,6 +58,7 @@ select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111
 do $$ begin
     if (select entry->>'title' from public.transcripts where id = 'ar-1') <> 'A' then raise exception 'B hat das Transkript von A geändert'; end if;
     if (select count(*) from public.dictations) <> 1 then raise exception 'B hat ein Diktat von A gelöscht'; end if;
+    if (select keys ? 'gladia' from public.key_vault) is not true then raise exception 'B hat den Key-Tresor von A geändert'; end if;
 end $$;
 
 -- Grabstein: gelöscht ohne Daten ist erlaubt, gelöscht mit Daten nicht
@@ -81,6 +86,11 @@ do $$ begin
         raise exception 'anon kann schreiben';
     exception when insufficient_privilege then null;
     end;
+    begin
+        perform count(*) from public.key_vault;
+        raise exception 'anon kann den Key-Tresor lesen';
+    exception when insufficient_privilege then null;
+    end;
 end $$;
 reset role;
 
@@ -89,6 +99,8 @@ delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
 do $$ begin
     if (select count(*) from public.transcripts where user_id = '11111111-1111-1111-1111-111111111111') <> 0
         then raise exception 'Zeilen bleiben nach dem Löschen des Kontos'; end if;
+    if (select count(*) from public.key_vault where user_id = '11111111-1111-1111-1111-111111111111') <> 0
+        then raise exception 'Key-Tresor bleibt nach dem Löschen des Kontos'; end if;
 end $$;
 
 \echo 'RLS-Test bestanden'

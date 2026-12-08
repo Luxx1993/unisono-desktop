@@ -591,17 +591,27 @@ Auf schmalen Bildschirmen ersetzt eine Tab-Leiste unten die Seitenleiste, Karten
 Unter **Einstellungen → Konto und Sync** kann man sich anmelden: mit Google, mit E-Mail und Passwort (mit „Passwort vergessen?“) oder mit einem Anmeldelink per E-Mail. Ohne Konto ändert sich nichts.
 
 - **Was mitkommt:** Archiv-Transkripte (Segmente, Sprecher, Merker, Aufgaben, Zusammenfassung), Diktat-Verlauf, Fachbegriffe und Ersetzungen, Projekte mit Personen, eigene Diktat-Stile, Diktat-Statistik und Einstellungen.
-- **Was nie mitkommt:** Audio (Archiv, Warteschlange, Aufnahme-Sicherung) und API-Keys. Die Roh-Antwort eines Anbieters bleibt lokal, wenn ein Transkript sonst über 3,5 MB groß würde.
+- **Was nie mitkommt:** Audio (Archiv, Warteschlange, Aufnahme-Sicherung). API-Keys nur verschlüsselt und nur, wenn du es einrichtest (siehe unten). Die Roh-Antwort eines Anbieters bleibt lokal, wenn ein Transkript sonst über 3,5 MB groß würde.
 - **Erster Login:** Unisono fragt einmal, ob die Daten dieses Browsers ins Konto übernommen werden. Was schon im Konto ist, bleibt und kommt dazu. Bis dahin ist der Abgleich aus. Ein Browser ohne eigene Daten übernimmt still, was im Konto ist.
 - **Abgleich:** Der Browser bleibt die Arbeitskopie und funktioniert auch offline. Änderungen gehen ein paar Sekunden später ins Konto; was andere Geräte geändert haben, kommt beim Öffnen des Tabs und alle zwei Minuten. Bei einem Konflikt gewinnt die neuere Bearbeitung, Löschen wird an alle Geräte weitergegeben. Fachbegriffe und Ersetzungen werden bei gleichzeitigen Änderungen zusammengeführt. Einstellungen von einem anderen Gerät wirken nach dem Neuladen.
 - **Sichern:** **Einstellungen → Daten und Datenschutz → Sicherung aller Daten** speichert alles (ohne Keys und Audio) als JSON-Datei, mit und ohne Konto.
 - **Nur in der Web-Version:** Als Datei geöffnet (`file://`) kann sich der Browser nicht anmelden.
 
+### API-Keys verschlüsselt im Konto (freiwillig)
+
+Unter **Konto und Sync → API-Keys → Verschlüsselt im Konto ablegen** legst du ein eigenes **Sync-Passwort** fest (nicht das Login-Passwort, mindestens 10 Zeichen, am besten ein Satz).
+
+- Der Browser leitet daraus mit **PBKDF2** (SHA-256, 600 000 Runden, zufälliges Salt pro Konto) einen **AES-GCM**-Schlüssel (256 Bit) ab und verschlüsselt jeden Key einzeln, mit eigenem Zufalls-IV und an Konto und Anbieter gebunden. Alles über die Web Crypto API des Browsers, ohne Bibliothek (`js/key-vault-core.js`).
+- Im Konto liegen nur Salt, Rundenzahl, ein verschlüsselter Prüfwert (erkennt ein falsches Sync-Passwort) und die Chiffretexte. Sync-Passwort, Schlüssel und Keys im Klartext verlassen den Browser nie, auch nicht zu Supabase.
+- **Einmal pro Gerät:** Nach der Eingabe bleibt der abgeleitete Schlüssel als *nicht exportierbarer* `CryptoKey` in IndexedDB (`unisono-vault`). Er lässt sich benutzen, aber nicht auslesen. Danach fragt Unisono auf diesem Gerät nicht mehr, bis du **Auf diesem Gerät vergessen** wählst, alles zurücksetzt oder das Sync-Passwort anderswo geändert wird.
+- Abgleich wie bei den Einstellungen: Änderungen gehen in beide Richtungen; auf einem neuen Gerät gewinnen beim ersten Entsperren die Keys aus dem Konto.
+- **Sync-Passwort vergessen:** Die Keys im Konto lassen sich nicht wiederherstellen. **Sync-Passwort vergessen?** löscht sie im Konto; danach legst du ein neues fest und die Keys aus diesem Browser gehen wieder hoch. **Key-Sync beenden** löscht die verschlüsselten Keys im Konto, die Keys in den Browsern bleiben.
+
 ### Einrichtung (Supabase)
 
 Das Konto läuft über [Supabase](https://supabase.com). Projekt-URL und Publishable Key stehen in `js/cloud-config.js`. Beide sind öffentlich; was ein Browser darf, regelt Row Level Security in der Datenbank. Den **Secret Key** (`sb_secret_…`) bzw. `service_role`-Key nie in die App, ins Repository oder in einen Browser geben.
 
-1. **Tabellen anlegen:** den Inhalt von `supabase/migrations/20261208120000_unisono_sync.sql` im Supabase-Dashboard unter **SQL Editor** einmal ausführen (oder `supabase db push` mit der Supabase-CLI). Es entstehen `transcripts`, `dictations`, `glossary` und `settings`, jede mit Row Level Security: nur angemeldete Nutzer, nur eigene Zeilen.
+1. **Tabellen anlegen:** die Dateien in `supabase/migrations/` der Reihe nach im Supabase-Dashboard unter **SQL Editor** je einmal ausführen (oder `supabase db push` mit der Supabase-CLI): `…_unisono_sync.sql` legt `transcripts`, `dictations`, `glossary` und `settings` an, `…_unisono_key_vault.sql` die Tabelle `key_vault` für die verschlüsselten API-Keys. Jede mit Row Level Security: nur angemeldete Nutzer, nur eigene Zeilen.
 2. **Anmeldearten:** unter **Authentication → Sign In / Providers** ist „Email“ (Passwort und Anmeldelink) an; für Google dort **Google** einschalten und Client ID und Secret aus der Google Cloud Console eintragen (OAuth-Client vom Typ *Web application*, Rückruf-Adresse von der Google-Seite in Supabase).
 3. **Adressen:** unter **Authentication → URL Configuration** als *Site URL* `https://unisono-app-seven.vercel.app` eintragen, unter *Redirect URLs* `https://unisono-app-seven.vercel.app/**`, für die Vorschauen der Pull Requests `https://*-lukas-ba13.vercel.app/**` und für lokales Testen `http://localhost:*/**`.
 4. **E-Mails:** Ohne eigenen Mailserver schickt Supabase Bestätigungs-, Anmelde- und Passwort-Mails nur an Mitglieder des Supabase-Teams und höchstens 2 pro Stunde. Für andere Nutzer unter **Authentication → SMTP** einen Mailanbieter eintragen.
@@ -611,7 +621,7 @@ Prüfen lässt sich die Migration ohne Supabase gegen ein lokales Postgres: `bas
 ## Datenschutz
 
 - Es gibt keinen Server von Unisono. Audio und Keys gehen nur an den Anbieter, den du auswählst.
-- Mit Konto (freiwillig) liegen Transkripte, Diktate, Glossar und Einstellungen zusätzlich in deinem Supabase-Konto, geschützt durch Row Level Security. Audio und API-Keys verlassen den Browser auch dann nicht.
+- Mit Konto (freiwillig) liegen Transkripte, Diktate, Glossar und Einstellungen zusätzlich in deinem Supabase-Konto, geschützt durch Row Level Security. Audio verlässt den Browser auch dann nicht; API-Keys nur, wenn du den Key-Sync einrichtest, und dann nur im Browser mit deinem Sync-Passwort verschlüsselt.
 - API-Keys, Anbieter-Einstellungen (Region, Adressen), Projekte mit Personen, das zuletzt bearbeitete Transkript, Fachbegriffe, Ersetzungen, eigene Diktat-Stile, der Diktat-Verlauf, die Diktat-Statistik und Einstellungen liegen im `localStorage` dieses Browsers; die Sicherung einer laufenden Aufnahme sowie Archiv und Warteschlange (Transkripte, bei Warteschlangen-Aufnahmen auch das Audio) liegen in IndexedDB.
 - Alles lässt sich unter **Einstellungen → Daten und Datenschutz** einzeln löschen, als JSON sichern oder komplett zurücksetzen. Die Daten im Konto löscht **Einstellungen → Konto und Sync → Daten im Konto löschen**.
 - API-Keys im Browser sind nur für den eigenen, privaten Gebrauch gedacht – die Seite nicht mit eingetragenen Keys öffentlich hosten.
@@ -652,10 +662,12 @@ js/archive.js           Archiv und Warteschlange „später transkribieren“ (I
 js/sync-core.js         Abgleich ohne Seite: was hoch und runter geht, Konflikte, Glossar zusammenführen, Sicherung (mit Node testbar)
 js/cloud.js             Konto und Sync: Anmeldung (Supabase Auth), einmaliger Import, Abgleich, Daten im Konto löschen
 js/cloud-config.js      Projekt-URL und Publishable Key von Supabase (öffentlich)
+js/key-vault-core.js    Verschlüsselung der API-Keys: PBKDF2 → AES-GCM mit Web Crypto (mit Node testbar)
+js/key-sync.js          API-Keys verschlüsselt im Konto: Sync-Passwort, Schlüssel pro Gerät in IndexedDB, Abgleich
 js/backup.js            „Sicherung aller Daten“ als JSON
 js/vendor/              supabase-js 2.119.2 (MIT), fest im Repository, weil es keinen Build-Schritt gibt
 supabase/migrations/    SQL der Tabellen mit Row Level Security
-tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices und sync-core; `bash tests/supabase/run.sh` für die Migration
+tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core und key-vault-core; `bash tests/supabase/run.sh` für die Migrationen
 js/appearance.js        Hell, Dunkel oder wie System, wird vor dem ersten Zeichnen gesetzt
 js/settings.js          Seite „Einstellungen“: Darstellung, Daten löschen (Konto und Sicherung: cloud.js, backup.js)
 js/app.js               Seiten, Keys, Engine-Auswahl, Datei-Upload, Ablauf der Transkription

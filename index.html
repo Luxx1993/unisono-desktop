@@ -48,6 +48,8 @@
     <script src="js/vendor/supabase-js-2.119.2.js" defer></script>
     <script src="js/cloud-config.js" defer></script>
     <script src="js/sync-core.js" defer></script>
+    <script src="js/key-vault-core.js" defer></script>
+    <script src="js/key-sync.js" defer></script>
     <script src="js/cloud.js" defer></script>
     <script src="js/backup.js" defer></script>
     <script src="js/app.js" defer></script>
@@ -841,7 +843,7 @@
 
                 <section class="card narrow-card" aria-labelledby="account-title">
                     <h2 id="account-title" class="t-label">Konto und Sync</h2>
-                    <p class="t-small muted">Freiwillig. Mit Konto sind Transkripte, Diktate, Glossar und Einstellungen auf allen deinen Geräten gleich. Audio und API-Keys bleiben immer in diesem Browser. Ohne Konto funktioniert alles wie bisher.</p>
+                    <p class="t-small muted">Freiwillig. Mit Konto sind Transkripte, Diktate, Glossar und Einstellungen auf allen deinen Geräten gleich. API-Keys nur, wenn du sie mit einem eigenen Sync-Passwort verschlüsselst. Audio bleibt immer in diesem Browser. Ohne Konto funktioniert alles wie bisher.</p>
                     <p id="account-unavailable" class="t-small muted hidden"></p>
 
                     <div id="account-signed-out" class="account-panel hidden">
@@ -886,6 +888,32 @@
                             <div class="notice-actions">
                                 <button type="button" id="account-import-ok" class="btn-primary">Übernehmen</button>
                                 <button type="button" id="account-import-later" class="btn-text">Später</button>
+                            </div>
+                        </div>
+                        <div id="keysync" class="keysync hidden">
+                            <p class="data-title">API-Keys</p>
+                            <p id="keysync-status" class="t-small muted" aria-live="polite"></p>
+                            <div id="keysync-form" class="account-panel hidden">
+                                <div class="field">
+                                    <label id="keysync-password-label" for="keysync-password">Sync-Passwort</label>
+                                    <input type="password" id="keysync-password" class="input" autocomplete="new-password" minlength="10">
+                                </div>
+                                <div id="keysync-repeat-field" class="field">
+                                    <label for="keysync-repeat">Sync-Passwort wiederholen</label>
+                                    <input type="password" id="keysync-repeat" class="input" autocomplete="new-password" minlength="10">
+                                </div>
+                                <p id="keysync-hint" class="t-small muted"></p>
+                                <div class="account-actions">
+                                    <button type="button" id="keysync-submit" class="btn-primary">Entsperren</button>
+                                    <button type="button" id="keysync-cancel" class="btn-text">Abbrechen</button>
+                                    <button type="button" id="keysync-forgot" class="btn-text">Sync-Passwort vergessen?</button>
+                                </div>
+                            </div>
+                            <div class="account-actions">
+                                <button type="button" id="keysync-setup" class="btn-secondary is-small">Verschlüsselt im Konto ablegen</button>
+                                <button type="button" id="keysync-change" class="btn-text">Sync-Passwort ändern</button>
+                                <button type="button" id="keysync-forget" class="btn-text">Auf diesem Gerät vergessen</button>
+                                <button type="button" id="keysync-stop" class="btn-text is-danger">Key-Sync beenden</button>
                             </div>
                         </div>
                         <div class="account-actions">
