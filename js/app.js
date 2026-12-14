@@ -808,6 +808,18 @@ window.Unisono = window.Unisono || {};
         }
     }
 
+    // The page a Home Screen shortcut asked for (manifest.webmanifest, ?view=…), once; then the address is clean.
+    const START_VIEWS = ['dictation', 'record', 'start'];
+    function startView() {
+        const url = new URL(location.href);
+        const view = url.searchParams.get('view');
+        if (!url.searchParams.has('view') && !url.searchParams.has('source')) return '';
+        url.searchParams.delete('view');
+        url.searchParams.delete('source');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        return START_VIEWS.includes(view) ? view : '';
+    }
+
     // --- Init ---
     function init() {
         S.ui = { setStatus, hideStatus, showError, copy, getKey, hasKey: isConfigured };
@@ -879,14 +891,17 @@ window.Unisono = window.Unisono || {};
         S.backup.init();
         S.keySync.init();
         S.cloud.init();
+        S.install?.init();
         updateTranscriptView();
+        // A shortcut on the Home Screen icon or the diktat widget opens a page directly (?view=…).
+        const wanted = startView();
         if (firstVisit) {
             switchView('keys');
             setStatus('Willkommen. Trage zuerst den API-Key für mindestens eine Engine ein.', 'success');
         } else {
             // On phones and tablets Unisono is mostly used to record on site.
             const touch = window.matchMedia?.('(pointer: coarse)').matches;
-            switchView(touch ? 'record' : 'start');
+            switchView(wanted || (touch ? 'record' : 'start'));
             if (restored) {
                 const name = S.state.get().fileName;
                 setStatus(`Letztes Transkript wiederhergestellt${name ? ` (${name})` : ''}. Du findest es unter „Transkript“.`, 'success');

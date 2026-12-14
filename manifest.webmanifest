@@ -1,0 +1,40 @@
+{
+    "name": "Unisono",
+    "short_name": "Unisono",
+    "description": "Diktieren, aufnehmen und transkribieren, mit eigenem API-Key.",
+    "id": "./",
+    "start_url": "./?source=app",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#1F1C1A",
+    "theme_color": "#1F1C1A",
+    "lang": "de",
+    "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        {
+            "name": "Diktat",
+            "short_name": "Diktat",
+            "description": "Sprechen, die KI räumt den Text auf",
+            "url": "./?view=dictation",
+            "icons": [{ "src": "icons/shortcut-dictation.png", "sizes": "96x96", "type": "image/png" }]
+        },
+        {
+            "name": "Aufnahme vor Ort",
+            "short_name": "Aufnahme",
+            "description": "Lange Aufnahme mit Merkern",
+            "url": "./?view=record",
+            "icons": [{ "src": "icons/shortcut-record.png", "sizes": "96x96", "type": "image/png" }]
+        },
+        {
+            "name": "Datei transkribieren",
+            "short_name": "Datei",
+            "description": "Audio- oder Videodatei transkribieren",
+            "url": "./?view=start",
+            "icons": [{ "src": "icons/shortcut-file.png", "sizes": "96x96", "type": "image/png" }]
+        }
+    ]
+}
