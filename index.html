@@ -6,6 +6,13 @@
     <title>Unisono</title>
     <meta name="description" content="Unisono: Audio und Video im Browser transkribieren, lesen, korrigieren und exportieren. Mit eigenem API-Key, ohne eigenen Server.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Installable as an app (Home Screen icon with shortcuts): see js/install.js -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#1F1C1A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Unisono">
     <!-- Tokens first (colors, type, spacing, fonts), then the components built only from them -->
     <link href="css/tokens.css" rel="stylesheet">
     <link href="css/app.css" rel="stylesheet">
@@ -52,6 +59,7 @@
     <script src="js/key-sync.js" defer></script>
     <script src="js/cloud.js" defer></script>
     <script src="js/backup.js" defer></script>
+    <script src="js/install.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -839,6 +847,16 @@
                     <h2 id="modules-title" class="t-label">Zusätzliche Module</h2>
                     <label class="check"><input type="checkbox" id="module-meeting"> Meeting-Aufnahme: Ton eines Web-Meetings (Browser-Tab oder Bildschirm) plus eigenes Mikrofon aufnehmen</label>
                     <p class="t-small muted">Erscheint auf der Seite „Aufnahme“. Der Code dafür wird erst geladen, wenn du das Modul benutzt.</p>
+                </section>
+
+                <section class="card narrow-card" aria-labelledby="install-title">
+                    <h2 id="install-title" class="t-label">Auf dem Startbildschirm</h2>
+                    <p class="t-small muted">Unisono als App auf den Startbildschirm legen: eigenes Fenster ohne Adressleiste. Auf Android zeigt langes Drücken auf das Icon die Schnellstarts Diktat, Aufnahme und Datei; dort kannst du sie auch einzeln auf den Startbildschirm ziehen. Ein Widget mit denselben drei Knöpfen gibt es in der Android-App diktat.</p>
+                    <p id="install-status" class="t-small" aria-live="polite"></p>
+                    <ol id="install-steps" class="t-small install-steps hidden"></ol>
+                    <div class="account-actions">
+                        <button type="button" id="install-app" class="btn-primary hidden">Zum Startbildschirm hinzufügen</button>
+                    </div>
                 </section>
 
                 <section class="card narrow-card" aria-labelledby="account-title">
