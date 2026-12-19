@@ -79,6 +79,13 @@ test('history: newest first, capped, removable', () => {
     assert.deepEqual(core.sanitizeHistory([{ id: 'a', text: 'x', at: '5' }, { id: 1 }]), [
         { id: 'a', at: 5, style: 'raw', styleName: '', raw: '', text: 'x', seconds: 0, kind: 'dictation', instruction: '' }
     ]);
+    // From diktat on Android or the R1: the time of the last edit and the device stay, anything else goes.
+    const [kept] = core.sanitizeHistory([{ id: 'b', text: 'y', at: 5, editedAt: '9', device: 'android', extra: 1 }]);
+    assert.equal(kept.editedAt, 9);
+    assert.equal(kept.device, 'android');
+    assert.equal('extra' in kept, false);
+    const [plain] = core.sanitizeHistory([{ id: 'c', text: 'z', editedAt: 0, device: 'toaster' }]);
+    assert.equal('editedAt' in plain || 'device' in plain, false);
 });
 
 test('word count and segment join', () => {
