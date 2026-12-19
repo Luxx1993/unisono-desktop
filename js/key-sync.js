@@ -187,7 +187,7 @@ window.Unisono = window.Unisono || {};
         clearFields();
         form = '';
         const n = await sync();
-        S.ui.setStatus(`Key-Sync eingerichtet. ${n} Key${n === 1 ? '' : 's'} verschlüsselt im Konto. Merk dir das Sync-Passwort gut: ohne es lassen sich die Keys im Konto nicht wiederherstellen.`, 'success');
+        S.ui.setStatus(S.t('Key-Sync eingerichtet. {1} verschlüsselt im Konto. Merk dir das Sync-Passwort gut: ohne es lassen sich die Keys im Konto nicht wiederherstellen.', S.tn(n, 'Key', 'Keys')), 'success');
     });
 
     const unlock = () => withBusy(async () => {
@@ -202,7 +202,7 @@ window.Unisono = window.Unisono || {};
         clearFields();
         form = '';
         const n = await sync();
-        S.ui.setStatus(`Entsperrt. Die Keys aus deinem Konto sind auf diesem Gerät${n ? '' : ' (nichts Neues)'}. Das Sync-Passwort wird hier nicht mehr abgefragt.`, 'success');
+        S.ui.setStatus(n ? 'Entsperrt. Die Keys aus deinem Konto sind auf diesem Gerät. Das Sync-Passwort wird hier nicht mehr abgefragt.' : 'Entsperrt. Die Keys aus deinem Konto sind auf diesem Gerät (nichts Neues). Das Sync-Passwort wird hier nicht mehr abgefragt.', 'success');
     });
 
     const changePassword = () => withBusy(async () => {
@@ -253,8 +253,8 @@ window.Unisono = window.Unisono || {};
     // Forgotten sync password: the keys in the account cannot be recovered. Start over with a new one;
     // this browser's keys go up again.
     function startOver() {
-        if (!confirm('Ohne das Sync-Passwort lassen sich die Keys im Konto nicht wiederherstellen. Neu beginnen? '
-            + 'Die verschlüsselten Keys im Konto werden gelöscht, danach legst du ein neues Sync-Passwort fest und die Keys aus diesem Browser gehen wieder ins Konto.')) return;
+        if (!confirm(S.t('Ohne das Sync-Passwort lassen sich die Keys im Konto nicht wiederherstellen. Neu beginnen?') + ' '
+            + S.t('Die verschlüsselten Keys im Konto werden gelöscht, danach legst du ein neues Sync-Passwort fest und die Keys aus diesem Browser gehen wieder ins Konto.'))) return;
         withBusy(async () => {
             const { error } = await ctx.client.from('key_vault').delete().eq('user_id', ctx.user.id);
             if (error) throw error;
@@ -276,7 +276,7 @@ window.Unisono = window.Unisono || {};
         if (vaultRow === undefined) status = 'Wird geladen …';
         else if (!vaultRow) status = 'Nur in diesem Browser. Mit einem eigenen Sync-Passwort verschlüsselt kannst du sie im Konto ablegen; dort liegen sie dann nur verschlüsselt, auch Supabase kann sie nicht lesen.';
         else if (!deviceKey) status = 'Im Konto liegen verschlüsselte Keys. Gib einmal dein Sync-Passwort ein, um sie auf diesem Gerät zu nutzen.';
-        else status = `Verschlüsselt abgeglichen · ${keyCount()} Key${keyCount() === 1 ? '' : 's'} im Konto.`;
+        else status = S.t('Verschlüsselt abgeglichen · {1} im Konto.', S.tn(keyCount(), 'Key', 'Keys'));
         $('keysync-status').textContent = problem ? `${status} ${problem}` : status;
 
         const mode = form || (vaultRow && !deviceKey ? 'unlock' : '');

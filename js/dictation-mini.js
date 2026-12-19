@@ -69,7 +69,7 @@ window.Unisono = window.Unisono || {};
         try {
             win = await window.documentPictureInPicture.requestWindow(SIZE);
         } catch (err) {
-            return S.ui.setStatus('Das schwebende Fenster lässt sich nicht öffnen: ' + err.message, 'error');
+            return S.ui.setStatus(`Das schwebende Fenster lässt sich nicht öffnen: ${err.message}`, 'error');
         }
         pip = win;
         ui = build(win);
@@ -102,7 +102,7 @@ window.Unisono = window.Unisono || {};
     function build(win) {
         const doc = win.document;
         doc.title = 'Unisono Diktat';
-        doc.documentElement.lang = 'de';
+        doc.documentElement.lang = S.i18n.lang;
         const theme = document.documentElement.getAttribute('data-theme');
         if (theme) doc.documentElement.setAttribute('data-theme', theme);
         for (const link of document.querySelectorAll('link[rel="stylesheet"]')) {
@@ -128,6 +128,7 @@ window.Unisono = window.Unisono || {};
         const menu = el('div', { class: 'mini-menu hidden', role: 'menu' });
         const root = el('div', { class: 'mini-bubble' }, stage, state, styleLine, live, note, result, menu);
         doc.body.append(root);
+        S.i18n.watch(doc);   // the window is its own document: translate it too
 
         const u = { doc, win, root, stage, orbHost, cancel, state, styleLine, live, note, result, resultText, copyBtn, menu, held: false };
         wireOrb(u);

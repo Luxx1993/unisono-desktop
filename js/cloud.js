@@ -187,12 +187,12 @@ window.Unisono = window.Unisono || {};
         const screened = core.screenDeletes({ deletes: plan.uploadDeletes, known, local, historyMax });
         for (const id of screened.evicted) delete plan.known[id];
         if (screened.suspicious.length) {
-            const label = kind === 'transcripts' ? 'Transkripte' : 'Diktate';
             const n = screened.suspicious.length;
-            const passOn = confirm(`In diesem Browser fehlen plötzlich ${n} ${label}, die in deinem Konto liegen. `
-                + 'Das passiert, wenn der Browser seinen Speicher geräumt hat.\n\n'
-                + `OK: die ${n} ${label} auch im Konto und auf deinen anderen Geräten löschen.\n`
-                + 'Abbrechen: sie aus dem Konto in diesen Browser zurückholen.');
+            const label = kind === 'transcripts' ? S.tn(n, 'Transkript', 'Transkripte') : S.tn(n, 'Diktat', 'Diktate');
+            const passOn = confirm(S.t('In diesem Browser fehlen plötzlich {1}, die in deinem Konto liegen.', label) + ' '
+                + S.t('Das passiert, wenn der Browser seinen Speicher geräumt hat.') + '\n\n'
+                + S.t('OK: die {1} auch im Konto und auf deinen anderen Geräten löschen.', label) + '\n'
+                + S.t('Abbrechen: sie aus dem Konto in diesen Browser zurückholen.'));
             if (passOn) {
                 screened.deletes.push(...screened.suspicious);
             } else {
@@ -413,14 +413,14 @@ window.Unisono = window.Unisono || {};
 
     function renderImport(summary) {
         const parts = [
-            summary.transcripts && `${summary.transcripts} Transkript${summary.transcripts === 1 ? '' : 'e'}`,
-            summary.dictations && `${summary.dictations} Diktat${summary.dictations === 1 ? '' : 'e'}`,
-            summary.terms && `${summary.terms} Fachbegriff${summary.terms === 1 ? '' : 'e'}`,
-            summary.replacements && `${summary.replacements} Ersetzung${summary.replacements === 1 ? '' : 'en'}`,
-            summary.settings && 'Einstellungen'
+            summary.transcripts && S.tn(summary.transcripts, 'Transkript', 'Transkripte'),
+            summary.dictations && S.tn(summary.dictations, 'Diktat', 'Diktate'),
+            summary.terms && S.tn(summary.terms, 'Fachbegriff', 'Fachbegriffe'),
+            summary.replacements && S.tn(summary.replacements, 'Ersetzung', 'Ersetzungen'),
+            summary.settings && S.t('Einstellungen')
         ].filter(Boolean);
-        $('account-import-text').textContent = `In diesem Browser liegen ${parts.join(', ')}. Einmalig in dein Konto übernehmen? `
-            + 'Was schon im Konto ist, bleibt erhalten und kommt hierher. Audio und API-Keys bleiben in diesem Browser.';
+        $('account-import-text').textContent = S.t('In diesem Browser liegen {1}. Einmalig in dein Konto übernehmen?', parts.join(', ')) + ' '
+            + S.t('Was schon im Konto ist, bleibt erhalten und kommt hierher. Audio und API-Keys bleiben in diesem Browser.');
         $('account-import').classList.remove('hidden');
     }
 
@@ -516,8 +516,8 @@ window.Unisono = window.Unisono || {};
 
     async function deleteCloudData() {
         if (!user) return;
-        if (!confirm('Alle Daten in deinem Konto löschen (Transkripte, Diktate, Glossar, Einstellungen und verschlüsselte API-Keys)? '
-            + 'Die Daten in diesem Browser und auf anderen Geräten bleiben dort erhalten. Das Konto selbst bleibt bestehen.')) return;
+        if (!confirm(S.t('Alle Daten in deinem Konto löschen (Transkripte, Diktate, Glossar, Einstellungen und verschlüsselte API-Keys)?') + ' '
+            + S.t('Die Daten in diesem Browser und auf anderen Geräten bleiben dort erhalten. Das Konto selbst bleibt bestehen.'))) return;
         await withBusy('delete', async () => {
             stopSync();
             if (running) await running.catch(() => {});
@@ -579,7 +579,7 @@ window.Unisono = window.Unisono || {};
         if (!state?.imported) status = busyAction === 'import' ? 'Übernehme die Daten …' : 'Der Abgleich startet, sobald du die Daten dieses Browsers übernimmst.';
         else if (running) status = 'Gleiche ab …';
         else if (lastError) status = `Letzter Abgleich fehlgeschlagen: ${lastError}`;
-        else if (state.lastRun) status = `Zuletzt abgeglichen: ${new Date(state.lastRun).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
+        else if (state.lastRun) status = `Zuletzt abgeglichen: ${new Date(state.lastRun).toLocaleString(S.i18n.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`;
         else status = 'Noch nicht abgeglichen.';
         $('account-sync-status').textContent = status;
         $('account-import').classList.toggle('hidden', !!state?.imported || $('account-import-text').textContent === '');

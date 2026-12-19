@@ -118,7 +118,7 @@ window.Unisono = window.Unisono || {};
         if (time?.total) {
             const bar = el('div', 'talk-bar');
             bar.setAttribute('role', 'img');
-            bar.setAttribute('aria-label', 'Redezeit: ' + speakers.map(spk =>
+            bar.setAttribute('aria-label', S.t('Redezeit:') + ' ' + speakers.map(spk =>
                 `${spk.name} ${shareText(time.perSpeaker[spk.id] || 0, time.total)}`).join(', '));
             for (const spk of speakers) {
                 const seconds = time.perSpeaker[spk.id] || 0;
@@ -139,7 +139,7 @@ window.Unisono = window.Unisono || {};
         for (const spk of speakers) {
             const count = segments.filter(s => s.speaker === spk.id).length;
             const seconds = time?.perSpeaker[spk.id] || 0;
-            const row = el('div', 'speaker-row', { title: `${count} Abschnitt${count === 1 ? '' : 'e'}. Der Name gilt für alle Abschnitte dieses Sprechers.` });
+            const row = el('div', 'speaker-row', { title: `${S.tn(count, 'Abschnitt', 'Abschnitte')}. ${S.t('Der Name gilt für alle Abschnitte dieses Sprechers.')}` });
             row.dataset.speakerRow = spk.id;
             const input = el('input', 'speaker-name', { value: spk.name, spellcheck: false });
             input.setAttribute('aria-label', `Name für Sprecher ${spk.id}`);
@@ -148,12 +148,12 @@ window.Unisono = window.Unisono || {};
             input.addEventListener('input', () => S.state.renameSpeaker(spk.id, input.value));
             input.addEventListener('blur', () => {
                 if (!input.value.trim()) {
-                    input.value = 'Sprecher ' + spk.id;
+                    input.value = S.t('Sprecher {1}', spk.id);
                     S.state.renameSpeaker(spk.id, input.value);
                 }
             });
             row.append(badge(spk.id), input,
-                el('span', 'speaker-share', { textContent: time ? shareText(seconds, time.total) : `${count} Abschnitt${count === 1 ? '' : 'e'}` }));
+                el('span', 'speaker-share', { textContent: time ? shareText(seconds, time.total) : S.tn(count, 'Abschnitt', 'Abschnitte') }));
             list.append(row);
         }
 

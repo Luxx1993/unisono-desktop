@@ -18,6 +18,8 @@
     <link href="css/app.css" rel="stylesheet">
     <!-- Not deferred: sets light/dark before the page paints -->
     <script src="js/appearance.js"></script>
+    <!-- Not deferred: picks the interface language and loads its texts before the page is parsed -->
+    <script src="js/i18n.js"></script>
 
     <!-- Classic scripts (no ES modules) so the app also runs when opened directly via file:// -->
     <script src="js/state.js" defer></script>
@@ -546,7 +548,7 @@
                     <header class="page-head">
                         <div class="min-w-0">
                             <p id="transcript-eyebrow" class="t-label eyebrow">Transkript</p>
-                            <h1 id="transcript-title" class="page-title truncate"></h1>
+                            <h1 id="transcript-title" class="page-title truncate" data-i18n-skip></h1>
                             <p id="transcript-meta" class="t-mono muted meta-row"></p>
                             <div class="transcript-project">
                                 <label for="transcript-project" class="t-small muted">Projekt</label>
@@ -843,6 +845,14 @@
                     <p class="t-small muted">Wird sofort übernommen und in diesem Browser gespeichert.</p>
                 </section>
 
+                <section class="card narrow-card" aria-labelledby="ui-language-title">
+                    <h2 id="ui-language-title" class="t-label">Sprache der Oberfläche</h2>
+                    <div class="field">
+                        <select id="ui-language" class="input" aria-labelledby="ui-language-title"></select>
+                    </div>
+                    <p class="t-small muted">Gilt für Menüs, Hinweise und die Sprache von Zusammenfassungen und Protokollen. Die Sprache des Diktats stellst du beim Diktat und bei der Aufnahme ein. Die Seite lädt dabei neu.</p>
+                </section>
+
                 <section class="card narrow-card" aria-labelledby="modules-title">
                     <h2 id="modules-title" class="t-label">Zusätzliche Module</h2>
                     <label class="check"><input type="checkbox" id="module-meeting"> Meeting-Aufnahme: Ton eines Web-Meetings (Browser-Tab oder Bildschirm) plus eigenes Mikrofon aufnehmen</label>
@@ -1057,13 +1067,13 @@
 
     <!-- Mobile: tab bar at the bottom -->
     <nav class="tabbar" aria-label="Bereiche">
-        <button type="button" class="nav-item" data-view="start"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Datei</span></button>
-        <button type="button" class="nav-item" data-view="dictation"><svg class="icon" aria-hidden="true"><use href="#i-dictate"/></svg><span>Diktat</span><span class="nav-dict-dot" aria-hidden="true"></span></button>
-        <button type="button" class="nav-item" data-view="transcript"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg><span>Transkript</span></button>
-        <button type="button" class="nav-item" data-view="record"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span>Aufnahme</span><span class="nav-rec-dot" aria-hidden="true"></span></button>
-        <button type="button" class="nav-item" data-view="vocab"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Begriffe</span></button>
+        <button type="button" class="nav-item" data-view="start"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n-short>Datei</span></button>
+        <button type="button" class="nav-item" data-view="dictation"><svg class="icon" aria-hidden="true"><use href="#i-dictate"/></svg><span data-i18n-short>Diktat</span><span class="nav-dict-dot" aria-hidden="true"></span></button>
+        <button type="button" class="nav-item" data-view="transcript"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg><span data-i18n-short>Transkript</span></button>
+        <button type="button" class="nav-item" data-view="record"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span data-i18n-short>Aufnahme</span><span class="nav-rec-dot" aria-hidden="true"></span></button>
+        <button type="button" class="nav-item" data-view="vocab"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n-short>Begriffe</span></button>
         <!-- API-Keys: on mobile via the engine dots in the top bar -->
-        <button type="button" class="nav-item" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Mehr</span></button>
+        <button type="button" class="nav-item" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span data-i18n-short>Mehr</span></button>
     </nav>
 </body>
 </html>

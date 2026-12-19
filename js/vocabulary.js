@@ -77,17 +77,17 @@ window.Unisono = window.Unisono || {};
         if (!terms.length) return '';
         if (!support) return 'Dieses Modell unterstützt keine Fachbegriffe – die Liste wird nicht mitgeschickt.';
         const { terms: kept, skipped, reasons } = prepare(terms, support);
-        const parts = [kept.length === 1 ? '1 Fachbegriff wird mitgeschickt.' : `${kept.length} Fachbegriffe werden mitgeschickt.`];
+        const parts = [kept.length === 1 ? S.t('1 Fachbegriff wird mitgeschickt.') : S.t('{1} Fachbegriffe werden mitgeschickt.', kept.length)];
         if (skipped.length) {
             const labels = {
-                count: `max. ${support.maxTerms} Begriffe`,
-                chars: `max. ${support.maxChars} Zeichen je Begriff`,
-                words: support.maxWords === 1 ? 'nur Einzelwörter' : `max. ${support.maxWords} Wörter je Begriff`
+                count: S.t('max. {1} Begriffe', support.maxTerms),
+                chars: S.t('max. {1} Zeichen je Begriff', support.maxChars),
+                words: support.maxWords === 1 ? S.t('nur Einzelwörter') : S.t('max. {1} Wörter je Begriff', support.maxWords)
             };
             const limits = reasons.map(r => labels[r]).join(', ');
-            parts.push(`${skipped.length} übersprungen (${limits}): ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ' …' : ''}`);
+            parts.push(S.t('{1} übersprungen ({2}): {3}', skipped.length, limits, skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? ' …' : '')));
         }
-        if (support.note) parts.push(support.note);
+        if (support.note) parts.push(S.t(support.note));
         return parts.join(' ');
     }
 
@@ -104,7 +104,7 @@ window.Unisono = window.Unisono || {};
 
     function updateCount() {
         const n = parse($('vocab-text').value).length;
-        $('vocab-count').textContent = `${n} Begriff${n === 1 ? '' : 'e'}`;
+        $('vocab-count').textContent = S.tn(n, 'Begriff', 'Begriffe');
     }
 
     function save() {
@@ -134,8 +134,8 @@ window.Unisono = window.Unisono || {};
         $('vocab-text').value = (current ? current + '\n' : '') + added.join('\n');
         changed();
         const dupes = incoming.length - added.length;
-        const dupeText = dupes ? `, ${dupes} ${dupes === 1 ? 'war' : 'waren'} schon vorhanden` : '';
-        S.ui.setStatus(`${added.length} neue${added.length === 1 ? 'r' : ''} Fachbegriff${added.length === 1 ? '' : 'e'} importiert${dupeText}.`, 'success');
+        const done = S.t('Importiert: {1}.', S.tn(added.length, 'neuer Fachbegriff', 'neue Fachbegriffe'));
+        S.ui.setStatus(dupes ? `${done} ${S.t('Schon vorhanden: {1}.', String(dupes))}` : done, 'success');
     }
 
     function exportFile() {

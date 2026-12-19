@@ -100,9 +100,9 @@ window.Unisono = window.Unisono || {};
         const speed = now > t0 ? (fraction * fileSize - b0) / ((now - t0) / 1000) : 0;
         const rest = speed > 0 ? (fileSize * (1 - fraction)) / speed : null;
         detail('upload', `${Math.round(fraction * 100)} %`);
-        $('progress-text').textContent = `${mb(fraction * fileSize)} von ${mb(fileSize)} MB`
+        $('progress-text').textContent = S.t('{1} von {2} MB', mb(fraction * fileSize), mb(fileSize))
             + (speed > 0 ? ` · ${mb(speed)} MB/s` : '')
-            + (rest != null && fraction < 1 ? ` · noch ca. ${clock(rest * 1000)}` : '');
+            + (rest != null && fraction < 1 ? ' · ' + S.t('noch ca. {1}', clock(rest * 1000)) : '');
         setBar(fraction);
     }
 
