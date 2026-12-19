@@ -59,6 +59,8 @@
     <script src="js/key-sync.js" defer></script>
     <script src="js/cloud.js" defer></script>
     <script src="js/backup.js" defer></script>
+    <script src="js/r1-link-core.js" defer></script>
+    <script src="js/r1-link.js" defer></script>
     <script src="js/install.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
@@ -856,6 +858,29 @@
                     <ol id="install-steps" class="t-small install-steps hidden"></ol>
                     <div class="account-actions">
                         <button type="button" id="install-app" class="btn-primary hidden">Zum Startbildschirm hinzufügen</button>
+                    </div>
+                </section>
+
+                <section class="card narrow-card" aria-labelledby="r1-title">
+                    <h2 id="r1-title" class="t-label">Rabbit R1</h2>
+                    <p class="t-small muted">Mit der Creation <strong>diktat r1</strong> wird der R1 zum Diktiergerät. Ohne Konto bekommt er die API-Keys über einen QR-Code: auf dem R1 Einstellungen › QR aus Unisono. Mit Konto meldest du dich stattdessen auf dem R1 an und entsperrst die Keys mit dem Sync-Passwort.</p>
+                    <div id="r1-pick" class="r1-pick hidden">
+                        <p class="data-title">Was mitgeht</p>
+                        <div id="r1-keys" class="r1-checks"></div>
+                        <label class="check"><input type="checkbox" id="r1-glossary" checked> Fachbegriffe und Ersetzungen</label>
+                        <p id="r1-size" class="t-small muted" aria-live="polite"></p>
+                    </div>
+                    <div id="r1-code" class="r1-code hidden">
+                        <div id="r1-qr" class="r1-qr" role="img" aria-label="QR-Code mit API-Keys für diktat r1"></div>
+                        <div class="notice">
+                            <span class="status-dot is-info" aria-hidden="true"></span>
+                            <p class="t-small">Der Code enthält deine API-Keys im Klartext. Nicht fotografieren, teilen oder in einem Bildschirm-Meeting zeigen. Er verschwindet nach 3 Minuten.</p>
+                        </div>
+                    </div>
+                    <p id="r1-status" class="t-small muted" aria-live="polite"></p>
+                    <div class="account-actions">
+                        <button type="button" id="r1-show" class="btn-secondary is-small">QR-Code für den R1 zeigen</button>
+                        <button type="button" id="r1-hide" class="btn-text hidden">Ausblenden</button>
                     </div>
                 </section>
 

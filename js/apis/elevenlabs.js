@@ -71,7 +71,7 @@ window.Unisono = window.Unisono || {};
         limits: () => ({ maxBytes: 3 * 1024 * 1024 * 1024, maxSeconds: 10 * 3600 }),
         // Keyterms cost extra; the API ties them to no model (Scribe v2 and v3 alike).
         vocabularySupport: model => model === 'scribe_v2' || model === 'scribe_v3'
-            ? { maxTerms: 100, maxChars: 50, note: 'Hinweis: ElevenLabs berechnet mit Fachbegriffen ca. 30 % Aufpreis.' }
+            ? { maxTerms: 100, maxChars: 50, note: 'Hinweis: ElevenLabs berechnet mit Fachbegriffen 20 % Aufpreis.' }
             : null,
         transcribe
     };

@@ -892,6 +892,7 @@ window.Unisono = window.Unisono || {};
         S.keySync.init();
         S.cloud.init();
         S.install?.init();
+        S.r1Link?.init();
         updateTranscriptView();
         // A shortcut on the Home Screen icon or the diktat widget opens a page directly (?view=…).
         const wanted = startView();

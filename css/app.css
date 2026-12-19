@@ -1210,3 +1210,10 @@ button.archive-open:hover { background: var(--mark-playing-bg); }
 #archive-search { margin: var(--space-2) 0; }
 
 .install-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-2); color: var(--text-primary); }
+
+/* Rabbit R1 (Einstellungen): QR-Code für diktat r1. Schwarz auf Weiß auch im dunklen Modus, sonst liest die Kamera ihn nicht. */
+.r1-pick { display: flex; flex-direction: column; gap: var(--space-2); }
+.r1-checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.r1-code { display: flex; flex-direction: column; gap: var(--space-3); }
+.r1-qr { width: min(100%, 320px); aspect-ratio: 1; background: #fff; border-radius: var(--radius-md); }
+.r1-qr svg { display: block; width: 100%; height: 100%; }

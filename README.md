@@ -20,7 +20,7 @@
 - **Transkribieren:** [Fortschritt](#fortschritt-während-der-transkription), [Player und Redezeit](#player-sprecherspur-und-redezeit), [Suchen und Ersetzen](#suchen--ersetzen), [Mikrofonaufnahme](#mikrofonaufnahme), [Segment-Editor](#segment-editor), [Export](#export), [Fachbegriffe](#fachbegriffe)
 - **Danach:** [Archiv](#archiv), [Projekte, Protokolle und Aufgaben](#projekte-protokolle-und-aufgaben), [Meeting-Aufnahme](#meeting-aufnahme-modul)
 - **Anbieter und Preise:** [Anbieter und Modelle](#anbieter--modelle), [Grenzen](#grenzen-der-anbieter), [Preise](#preise-der-spracherkennung), [Preisvergleich API oder Abo](#preisvergleich-api-oder-abo)
-- [Handy und Tablet](#handy-und-tablet) · [Konto und Sync](#konto-und-sync-optional) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
+- [Handy und Tablet](#handy-und-tablet) · [Konto und Sync](#konto-und-sync-optional) · [Rabbit R1](#rabbit-r1-diktat-r1) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
 
 ## Auf einen Blick
 
@@ -225,7 +225,7 @@ Unter **Fachbegriffe** pflegst du eine Liste mit Namen, Firmen, Fachwörtern und
 | Anbieter | Parameter | Grenzen |
 |---|---|---|
 | Gladia | `custom_vocabulary_config` | – |
-| ElevenLabs | `keyterms` (nur Scribe v2) | max. 100 Begriffe à 50 Zeichen, ca. 30 % Aufpreis |
+| ElevenLabs | `keyterms` (Scribe v2 und v3) | max. 100 Begriffe à 50 Zeichen, 20 % Aufpreis |
 | AssemblyAI | `keyterms_prompt` (Universal-3.5 Pro), `word_boost` (Universal-2) | max. 1.000 Begriffe à 6 Wörter |
 | Mistral | `context_bias` | max. 100 Begriffe (für Deutsch laut Mistral noch experimentell) |
 
@@ -608,6 +608,13 @@ Unter **Konto und Sync → API-Keys → Verschlüsselt im Konto ablegen** legst 
 - Abgleich wie bei den Einstellungen: Änderungen gehen in beide Richtungen; auf einem neuen Gerät gewinnen beim ersten Entsperren die Keys aus dem Konto.
 - **Sync-Passwort vergessen:** Die Keys im Konto lassen sich nicht wiederherstellen. **Sync-Passwort vergessen?** löscht sie im Konto; danach legst du ein neues fest und die Keys aus diesem Browser gehen wieder hoch. **Key-Sync beenden** löscht die verschlüsselten Keys im Konto, die Keys in den Browsern bleiben.
 
+### Rabbit R1 (diktat r1)
+
+Die Creation **diktat r1** macht den Rabbit R1 zum Diktiergerät: aufnehmen, in der Cloud transkribieren, aufräumen und nur den Text speichern. Mit Konto landen Notizen im Diktat-Verlauf und längere Gespräche (mit Sprechern) im Archiv; das Audio bleibt auf dem R1. Code und Installation: [r1-creations, Zweig `creation/diktat-r1`](https://github.com/Luxx1993/r1-creations/tree/creation/diktat-r1).
+
+- **Mit Konto:** auf dem R1 mit E-Mail und Passwort anmelden und die Keys mit dem Sync-Passwort entsperren (Google-Login geht in der WebView des R1 nicht).
+- **Ohne Konto:** **Einstellungen → Rabbit R1 → QR-Code für den R1 zeigen**, auf dem R1 *Einstellungen › QR aus Unisono*. Vorausgewählt sind die Engine und die KI des Diktats; der Code enthält diese Keys, ihre Anbieter-Einstellungen, die Auswahl im Diktat und, wenn sie passen, Fachbegriffe und Ersetzungen. Er steht im Klartext darin, erscheint nur auf Klick und verschwindet nach 3 Minuten, beim Seitenwechsel oder wenn der Tab in den Hintergrund geht. Höchstens 900 Byte, damit die Kamera des R1 ihn lesen kann (`js/r1-link-core.js`, QR-Generator `js/vendor/qrcode-generator-1.4.4.js`, MIT).
+
 ### Einrichtung (Supabase)
 
 Das Konto läuft über [Supabase](https://supabase.com). Projekt-URL und Publishable Key stehen in `js/cloud-config.js`. Beide sind öffentlich; was ein Browser darf, regelt Row Level Security in der Datenbank. Den **Secret Key** (`sb_secret_…`) bzw. `service_role`-Key nie in die App, ins Repository oder in einen Browser geben.
@@ -665,10 +672,12 @@ js/cloud.js             Konto und Sync: Anmeldung (Supabase Auth), einmaliger Im
 js/cloud-config.js      Projekt-URL und Publishable Key von Supabase (öffentlich)
 js/key-vault-core.js    Verschlüsselung der API-Keys: PBKDF2 → AES-GCM mit Web Crypto (mit Node testbar)
 js/key-sync.js          API-Keys verschlüsselt im Konto: Sync-Passwort, Schlüssel pro Gerät in IndexedDB, Abgleich
+js/r1-link-core.js      Inhalt des QR-Codes für diktat r1 auf dem Rabbit R1 (mit Node testbar)
+js/r1-link.js           Karte „Rabbit R1“ in den Einstellungen: Keys auswählen, QR-Code zeigen und wieder ausblenden
 js/backup.js            „Sicherung aller Daten“ als JSON
-js/vendor/              supabase-js 2.119.2 (MIT), fest im Repository, weil es keinen Build-Schritt gibt
+js/vendor/              supabase-js 2.119.2 und qrcode-generator 1.4.4 (beide MIT), fest im Repository, weil es keinen Build-Schritt gibt
 supabase/migrations/    SQL der Tabellen mit Row Level Security
-tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core und key-vault-core; `bash tests/supabase/run.sh` für die Migrationen
+tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core, key-vault-core und r1-link-core; `bash tests/supabase/run.sh` für die Migrationen
 js/appearance.js        Hell, Dunkel oder wie System, wird vor dem ersten Zeichnen gesetzt
 js/settings.js          Seite „Einstellungen“: Darstellung, Daten löschen (Konto und Sicherung: cloud.js, backup.js)
 js/app.js               Seiten, Keys, Engine-Auswahl, Datei-Upload, Ablauf der Transkription
