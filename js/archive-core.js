@@ -79,7 +79,7 @@
             format: 'unisono',
             version: 1,
             fileName, provider, createdAt,
-            speakers: ids.map(id => ({ id, name: 'Sprecher ' + id })),
+            speakers: ids.map(id => ({ id, name: typeof window !== 'undefined' && window.Unisono?.t ? window.Unisono.t('Sprecher {1}', id) : 'Sprecher ' + id })),
             segments: segments.map(s => ({ speaker: s.speaker ?? null, start: Number(s.start) || 0, end: Number(s.end) || 0, text: String(s.text || '').trim() })),
             markers: (markers || []).map(({ time, label, kind }) => ({ time, label, kind })),
             summary: '',

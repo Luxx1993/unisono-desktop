@@ -481,11 +481,11 @@ window.Unisono = window.Unisono || {};
         pendingRecovery = found;
         pendingDuration = found.elapsedMs ? found.elapsedMs / 1000 : 0;
         const when = new Date(found.startedAt);
-        const date = when.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-        const time = when.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        const date = when.toLocaleDateString(S.i18n.locale, { day: '2-digit', month: '2-digit' });
+        const time = when.toLocaleTimeString(S.i18n.locale, { hour: '2-digit', minute: '2-digit' });
         const kb = found.blob.size / 1024;
-        const size = kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1).replace('.', ',')} MB`;
-        const length = found.elapsedMs ? `, ca. ${S.format.clock(found.elapsedMs / 1000)}` : '';
+        const size = kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toLocaleString(S.i18n.locale, { maximumFractionDigits: 1 })} MB`;
+        const length = found.elapsedMs ? ', ' + S.t('ca. {1}', S.format.clock(found.elapsedMs / 1000)) : '';
         $('rec-recovery-text').textContent =
             `Eine Aufnahme vom ${date} um ${time} Uhr wurde nicht beendet (${size}${length}).`;
         $('rec-recovery').classList.remove('hidden');

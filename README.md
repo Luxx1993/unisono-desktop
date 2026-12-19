@@ -46,6 +46,7 @@
 **Rundherum**
 - **Läuft einfach so:** `index.html` per Doppelklick öffnen. Kein Node.js, kein Server, keine Installation, keine Verbindung zu Google Fonts. Ideal für Dienstrechner.
 - **Hell und Dunkel,** fest oder wie im Betriebssystem eingestellt.
+- **Fünf Sprachen:** Die Oberfläche gibt es auf Deutsch, Englisch, Französisch, Spanisch und Italienisch (Einstellungen › Sprache der Oberfläche; ohne Wahl gilt die Sprache des Browsers). Zusammenfassungen und Protokolle schreibt die KI in dieser Sprache, die Sprache der Aufnahme stellst du wie bisher im Diktat und bei der Aufnahme ein.
 - **Datenschutz:** Keys, Transkript und Einstellungen bleiben in deinem Browser und lassen sich dort jederzeit löschen. Wer möchte, meldet sich an und hat Transkripte, Diktate, Glossar und Einstellungen auf allen Geräten (Audio und Keys bleiben lokal).
 
 ## Schnellstart
@@ -674,8 +675,10 @@ js/key-sync.js          API-Keys verschlüsselt im Konto: Sync-Passwort, Schlüs
 js/backup.js            „Sicherung aller Daten“ als JSON
 js/vendor/              supabase-js 2.119.2 (MIT), fest im Repository, weil es keinen Build-Schritt gibt
 supabase/migrations/    SQL der Tabellen mit Row Level Security
-tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core und key-vault-core; `bash tests/supabase/run.sh` für die Migrationen
+tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core, key-vault-core und i18n (jeder deutsche Text der Oberfläche hat eine Übersetzung); `bash tests/supabase/run.sh` für die Migrationen
 js/appearance.js        Hell, Dunkel oder wie System, wird vor dem ersten Zeichnen gesetzt
+js/i18n.js              Sprache der Oberfläche: wählt die Sprache, lädt die Übersetzungen und übersetzt die Seite (der deutsche Text ist der Schlüssel)
+js/i18n/                Übersetzungen je Bereich, Zeilen [Deutsch, Englisch, Französisch, Spanisch, Italienisch]
 js/settings.js          Seite „Einstellungen“: Darstellung, Daten löschen (Konto und Sicherung: cloud.js, backup.js)
 js/app.js               Seiten, Keys, Engine-Auswahl, Datei-Upload, Ablauf der Transkription
 js/apis/common.js       Gemeinsame HTTP-Helfer: Upload mit Fortschritt, Polling, Abbrechen

@@ -1,0 +1,27 @@
+/* Texts of archive.js and archive-core.js.
+ * Columns: Deutsch (key), English, Français, Español, Italiano. */
+Unisono.i18n.rows([
+    ['Das geöffnete Transkript wird ersetzt. Es bleibt im Archiv. Fortfahren?', 'The open transcript will be replaced. It stays in the archive. Continue?', 'La transcription ouverte sera remplacée. Elle reste dans les archives. Continuer ?', 'La transcripción abierta se sustituirá. Se queda en el archivo. ¿Continuar?', 'La trascrizione aperta verrà sostituita. Resta nell’archivio. Continuare?'],
+    ['Für den Player die Audiodatei laden.', 'Load the audio file for the player.', 'Chargez le fichier audio pour le lecteur.', 'Carga el archivo de audio para el reproductor.', 'Carica il file audio per il lettore.'],
+    ['„{1}“ aus dem Archiv geöffnet.{2}', '“{1}” opened from the archive.{2}', '« {1} » ouvert depuis les archives.{2}', '«{1}» abierto desde el archivo.{2}', '«{1}» aperto dall’archivio.{2}'],
+    ['„{1}“ aus dem Archiv löschen?{2}', 'Delete “{1}” from the archive?{2}', 'Supprimer « {1} » des archives ?{2}', '¿Borrar «{1}» del archivo?{2}', 'Eliminare «{1}» dall’archivio?{2}'],
+    ['Das ganze Archiv löschen? Das geöffnete Transkript bleibt offen.{1}', 'Delete the whole archive? The open transcript stays open.{1}', 'Supprimer toutes les archives ? La transcription ouverte reste ouverte.{1}', '¿Borrar todo el archivo? La transcripción abierta sigue abierta.{1}', 'Eliminare tutto l’archivio? La trascrizione aperta resta aperta.{1}'],
+    ['Für {1} fehlt der API-Key.', 'The API key for {1} is missing.', 'La clé API de {1} manque.', 'Falta la clave API de {1}.', 'Manca la chiave API di {1}.'],
+    ['Die Engine gibt es nicht mehr.', 'This engine no longer exists.', 'Ce moteur n’existe plus.', 'Este motor ya no existe.', 'Questo motore non esiste più.'],
+    ['„{1}“ wurde nachträglich transkribiert und liegt im Archiv.', '“{1}” was transcribed afterwards and is in the archive.', '« {1} » a été transcrit après coup et se trouve dans les archives.', '«{1}» se transcribió después y está en el archivo.', '«{1}» è stato trascritto in seguito ed è nell’archivio.'],
+    ['Unbekannt', 'Unknown', 'Inconnu', 'Desconocido', 'Sconosciuto'],
+    ['{1} von {2}', '{1} of {2}', '{1} sur {2}', '{1} de {2}', '{1} di {2}'],
+    ['Keine Treffer.', 'No matches.', 'Aucun résultat.', 'Sin resultados.', 'Nessun risultato.'],
+    ['Keine Treffer', 'No matches', 'Aucun résultat', 'Sin resultados', 'Nessun risultato'],
+    ['Noch nichts im Archiv. Jedes Transkript landet hier automatisch und wird beim Bearbeiten mitgespeichert.', 'Nothing in the archive yet. Every transcript lands here automatically and is saved as you edit.', 'Rien dans les archives pour l’instant. Chaque transcription arrive ici automatiquement et est enregistrée pendant l’édition.', 'Aún no hay nada en el archivo. Cada transcripción llega aquí automáticamente y se guarda al editarla.', 'Ancora niente nell’archivio. Ogni trascrizione arriva qui automaticamente e viene salvata mentre la modifichi.'],
+    ['mit Audio', 'with audio', 'avec audio', 'con audio', 'con audio'],
+    ['„{1}“ löschen', 'Delete “{1}”', 'Supprimer « {1} »', 'Borrar «{1}»', 'Elimina «{1}»'],
+    ['Audio gesamt', 'Total audio', 'Audio au total', 'Audio total', 'Audio totale'],
+    ['Nach Engine:', 'By engine:', 'Par moteur :', 'Por motor:', 'Per motore:'],
+    ['Wird gerade transkribiert …', 'Being transcribed …', 'Transcription en cours …', 'Transcribiendo …', 'Trascrizione in corso …'],
+    ['Wird transkribiert …', 'Transcribing …', 'Transcription …', 'Transcribiendo …', 'Trascrizione …'],
+    ['Offline. Sobald wieder eine Verbindung besteht, wird automatisch transkribiert.', 'Offline. As soon as there is a connection again, it will be transcribed automatically.', 'Hors ligne. Dès que la connexion revient, la transcription se fait automatiquement.', 'Sin conexión. En cuanto vuelva la conexión, se transcribirá automáticamente.', 'Offline. Appena torna la connessione, verrà trascritto automaticamente.'],
+    ['„{1}“ aus der Warteschlange entfernen', 'Remove “{1}” from the queue', 'Retirer « {1} » de la file d’attente', 'Quitar «{1}» de la cola', 'Rimuovi «{1}» dalla coda'],
+    ['„{1}“ aus der Warteschlange entfernen? Die Aufnahme wird dabei gelöscht.', 'Remove “{1}” from the queue? The recording will be deleted.', 'Retirer « {1} » de la file d’attente ? L’enregistrement sera supprimé.', '¿Quitar «{1}» de la cola? La grabación se borrará.', 'Rimuovere «{1}» dalla coda? La registrazione verrà eliminata.'],
+    ['Auch in deinem Konto und auf deinen anderen Geräten.', 'Also in your account and on your other devices.', 'Également dans votre compte et sur vos autres appareils.', 'También en tu cuenta y en tus otros dispositivos.', 'Anche nel tuo account e sugli altri tuoi dispositivi.'],
+]);

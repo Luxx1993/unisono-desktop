@@ -37,6 +37,14 @@ window.Unisono = window.Unisono || {};
         }));
     }
 
+    // --- Interface language: names in their own language, so nobody is stuck in one they cannot read ---
+    function renderLanguage() {
+        const select = $('ui-language');
+        select.setAttribute('data-i18n-skip', '');
+        select.replaceChildren(...Object.entries(S.i18n.LANGUAGES).map(([id, name]) => new Option(name, id, false, id === S.i18n.lang)));
+        select.addEventListener('change', () => S.i18n.setLang(select.value));
+    }
+
     // --- Data & privacy ---
     async function refreshData() {
         const { saved, total } = options.keyCount();
@@ -47,7 +55,7 @@ window.Unisono = window.Unisono || {};
 
         const { segments, fileName } = S.state.get();
         $('data-session-info').textContent = segments.length
-            ? `${fileName || 'Ohne Namen'} · ${segments.length} Abschnitt${segments.length === 1 ? '' : 'e'}. Wird beim nächsten Öffnen wiederhergestellt.`
+            ? `${fileName || S.t('Ohne Namen')} · ${S.tn(segments.length, 'Abschnitt', 'Abschnitte')}. ${S.t('Wird beim nächsten Öffnen wiederhergestellt.')}`
             : 'Kein Transkript gespeichert.';
         $('clear-session').disabled = !segments.length;
 
@@ -55,25 +63,25 @@ window.Unisono = window.Unisono || {};
         const queued = S.archive?.pendingCount() || 0;
         $('data-archive-info').textContent = S.archive && !S.archive.isAvailable()
             ? 'Der Browser erlaubt hier keinen Speicher (z. B. privates Fenster). Das Archiv ist aus.'
-            : (archived ? `${archived} Transkript${archived === 1 ? '' : 'e'} im Archiv.` : 'Das Archiv ist leer.')
-              + (queued ? ` ${queued} Aufnahme${queued === 1 ? '' : 'n'} warte${queued === 1 ? 't' : 'n'} auf die Transkription.` : '');
+            : (archived ? S.t('Im Archiv: {1}.', S.tn(archived, 'Transkript', 'Transkripte')) : S.t('Das Archiv ist leer.'))
+              + (queued ? ' ' + S.t('Warten auf die Transkription: {1}.', S.tn(queued, 'Aufnahme', 'Aufnahmen')) : '');
         $('clear-archive').disabled = !archived;
 
         const dictations = S.dictation.historyCount();
         $('data-dictation-info').textContent = dictations
-            ? `${dictations} Diktat${dictations === 1 ? '' : 'e'} in diesem Browser gespeichert.`
+            ? S.t('In diesem Browser gespeichert: {1}.', S.tn(dictations, 'Diktat', 'Diktate'))
             : 'Kein Verlauf gespeichert.';
         $('clear-dictation').disabled = !dictations;
 
         const { projects, people } = S.people.count();
         $('data-projects-info').textContent = projects
-            ? `${projects} Projekt${projects === 1 ? '' : 'e'} mit ${people} Person${people === 1 ? '' : 'en'}.`
+            ? S.t('{1} mit {2}.', S.tn(projects, 'Projekt', 'Projekte'), S.tn(people, 'Person', 'Personen'))
             : 'Keine Projekte angelegt.';
         $('clear-projects').disabled = !projects;
 
         const counted = S.dictation.statsCount();
         $('data-stats-info').textContent = counted
-            ? `${counted} Eintr${counted === 1 ? 'ag' : 'äge'} in der Statistik.`
+            ? S.t('In der Statistik: {1}.', S.tn(counted, 'Eintrag', 'Einträge'))
             : 'Keine Statistik gespeichert.';
         $('clear-stats').disabled = !counted;
 
@@ -157,6 +165,7 @@ window.Unisono = window.Unisono || {};
 
         renderAppearance();
         S.appearance.onChange(renderAppearance);
+        renderLanguage();
     }
 
     S.settings = { init, open, refresh: () => isShown() && refreshData(), refreshData };

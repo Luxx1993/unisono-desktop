@@ -148,7 +148,7 @@ window.Unisono = window.Unisono || {};
                     : el('button', { type: 'button', class: 'btn-text', text: 'Als aktuelles Projekt verwenden', onclick: () => setCurrent(project.id) }),
                 el('button', { type: 'button', class: 'btn-text is-danger', text: 'Löschen', onclick: () => removeProject(project) })),
             el('p', { class: 't-small muted', text: project.people.length
-                ? `${project.people.length} Person${project.people.length === 1 ? '' : 'en'}`
+                ? S.tn(project.people.length, 'Person', 'Personen')
                 : 'Noch keine Personen. Namen werden der Spracherkennung als Fachbegriffe mitgegeben.' }),
             rows.length ? el('ul', { class: 'person-list' }, ...rows) : null,
             el('div', { class: 'person-add' }, addName, addRole,
@@ -179,7 +179,7 @@ window.Unisono = window.Unisono || {};
     }
 
     function removeProject(project) {
-        if (!confirm(`Projekt „${project.name}“ mit ${project.people.length} Person(en) löschen? Transkripte bleiben erhalten.`)) return;
+        if (!confirm(S.t('Projekt „{1}“ mit {2} löschen? Transkripte bleiben erhalten.', project.name, S.tn(project.people.length, 'Person', 'Personen')))) return;
         projects = projects.filter(p => p !== project);
         if (currentId === project.id) currentId = '';
         save();

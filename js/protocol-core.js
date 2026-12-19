@@ -6,6 +6,9 @@
  * In the browser it is available as Unisono.protocolCore.
  */
 (function (root) {
+    // Labels follow the interface language in the browser (js/i18n.js); plain German in Node.
+    const tr = s => (root && root.Unisono && root.Unisono.t ? root.Unisono.t(s) : s);
+
     // ---- Templates ----------------------------------------------------------------------------
     // group: 'summary' (short forms) or 'protocol' (a document with fixed sections).
     const TEMPLATES = [
@@ -99,15 +102,15 @@
     function tasksToMarkdown(tasks) {
         if (!tasks.length) return '';
         const cell = s => String(s || '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-        return ['| Erledigt | Aufgabe | Verantwortlich | Frist |', '|---|---|---|---|',
+        return ['| ' + ['Erledigt', 'Aufgabe', 'Verantwortlich', 'Frist'].map(tr).join(' | ') + ' |', '|---|---|---|---|',
             ...tasks.map(t => `| ${t.done ? '✓' : ''} | ${cell(t.text)} | ${cell(t.owner)} | ${cell(dueText(t.due))} |`)].join('\n');
     }
 
     // Semicolons and a BOM: Excel in German settings opens it without an import dialog.
     function tasksToCsv(tasks) {
         const cell = s => `"${String(s || '').replace(/"/g, '""')}"`;
-        return '﻿' + [['Erledigt', 'Aufgabe', 'Verantwortlich', 'Frist'],
-            ...tasks.map(t => [t.done ? 'ja' : 'nein', t.text, t.owner, dueText(t.due)])]
+        return '﻿' + [['Erledigt', 'Aufgabe', 'Verantwortlich', 'Frist'].map(tr),
+            ...tasks.map(t => [tr(t.done ? 'ja' : 'nein'), t.text, t.owner, dueText(t.due)])]
             .map(row => row.map(cell).join(';')).join('\r\n');
     }
 

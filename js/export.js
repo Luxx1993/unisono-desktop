@@ -53,7 +53,7 @@ window.Unisono = window.Unisono || {};
             provider: provider ? (S.apis[provider]?.label || provider) : null,
             date,
             dateIso: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
-            dateText: date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+            dateText: date.toLocaleDateString(S.i18n.locale, { day: '2-digit', month: '2-digit', year: 'numeric' }),
             duration: duration > 0 ? clock(duration) : null,
             speakers: usedSpeakers,
             project: S.state.get().project?.name || null
@@ -74,7 +74,7 @@ window.Unisono = window.Unisono || {};
             return { start: seg.start, text: parts.length ? `[${parts.join(' - ')}]: ${seg.text.trim()}` : seg.text.trim() };
         });
         // Markers as their own lines, at their place in time.
-        for (const m of markers()) blocks.push({ start: m.time, before: true, text: `[Merker - ${clock(m.time)}]: ${m.label}` });
+        for (const m of markers()) blocks.push({ start: m.time, before: true, text: `[${S.t('Merker')} - ${clock(m.time)}]: ${m.label}` });
         return blocks
             .sort((a, b) => a.start - b.start || (b.before ? 1 : 0) - (a.before ? 1 : 0))
             .map(b => b.text)
@@ -99,12 +99,12 @@ window.Unisono = window.Unisono || {};
         front.push('tags:', '  - transkript', '---');
 
         const body = [`# ${m.title}`, ''];
-        if (summary) body.push('## Zusammenfassung', '', summary, '');
-        if (tasks().length) body.push('## Aufgaben', '', S.protocolCore.tasksToMarkdown(tasks()), '');
+        if (summary) body.push('## ' + S.t('Zusammenfassung'), '', summary, '');
+        if (tasks().length) body.push('## ' + S.t('Aufgaben'), '', S.protocolCore.tasksToMarkdown(tasks()), '');
         if (markers().length) {
-            body.push('## Merker', '', ...markers().map(m => `- \`${clock(m.time)}\` ${m.label}`), '');
+            body.push('## ' + S.t('Merker'), '', ...markers().map(m => `- \`${clock(m.time)}\` ${m.label}`), '');
         }
-        body.push('## Transkript', '');
+        body.push('## ' + S.t('Transkript'), '');
         for (const seg of textSegments()) {
             const head = [speakerLabel(seg) && `**${speakerLabel(seg)}**`, withTimes && `\`${clock(seg.start)}\``].filter(Boolean).join(' · ');
             if (head) body.push(head);
@@ -257,12 +257,12 @@ window.Unisono = window.Unisono || {};
         const audioSrc = audioFile ? await readAsDataUrl(audioFile) : null;
 
         const facts = [
-            m.project && ['Projekt', m.project],
-            ['Datum', m.dateText],
-            m.duration && ['Dauer', m.duration],
-            m.fileName && ['Quelle', m.fileName],
-            m.provider && ['Transkribiert mit', m.provider],
-            m.speakers.length && ['Sprecher', m.speakers.join(', ')]
+            m.project && [S.t('Projekt'), m.project],
+            [S.t('Datum'), m.dateText],
+            m.duration && [S.t('Dauer'), m.duration],
+            m.fileName && [S.t('Quelle'), m.fileName],
+            m.provider && [S.t('Transkribiert mit'), m.provider],
+            m.speakers.length && [S.t('Sprecher'), m.speakers.join(', ')]
         ].filter(Boolean);
 
         const segmentsHtml = textSegments().map(seg => {
@@ -285,11 +285,11 @@ window.Unisono = window.Unisono || {};
             ? `<button type="button" class="time" data-start="${t}">${clock(t)}</button>`
             : `<span class="time">${clock(t)}</span>`;
         const markersHtml = markers().length
-            ? `<h2>Merker</h2>\n  <ul class="markers">${markers().map(mk => `<li>${markerTime(mk.time)}<span>${escapeHtml(mk.label)}</span></li>`).join('')}</ul>`
+            ? `<h2>${S.t('Merker')}</h2>\n  <ul class="markers">${markers().map(mk => `<li>${markerTime(mk.time)}<span>${escapeHtml(mk.label)}</span></li>`).join('')}</ul>`
             : '';
 
         const html = `<!DOCTYPE html>
-<html lang="de">
+<html lang="${S.i18n.lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -299,19 +299,19 @@ window.Unisono = window.Unisono || {};
 </head>
 <body>
 <main>
-  <p class="eyebrow">Transkript${m.provider ? ' · ' + escapeHtml(m.provider) : ''}</p>
+  <p class="eyebrow">${S.t('Transkript')}${m.provider ? ' · ' + escapeHtml(m.provider) : ''}</p>
   <h1>${escapeHtml(m.title)}</h1>
   <dl>${facts.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>
   ${audioSrc ? `<div class="player"><audio id="audio" controls preload="metadata" src="${AUDIO_PLACEHOLDER}"></audio></div>` : ''}
-  ${summary ? `<h2>Zusammenfassung</h2>\n  <div class="summary">${escapeHtml(summary)}</div>` : ''}
-  ${tasks().length ? `<h2>Aufgaben</h2>\n  <table class="tasks"><thead><tr><th></th><th>Aufgabe</th><th>Verantwortlich</th><th>Frist</th></tr></thead><tbody>${tasks().map(t =>
+  ${summary ? `<h2>${S.t('Zusammenfassung')}</h2>\n  <div class="summary">${escapeHtml(summary)}</div>` : ''}
+  ${tasks().length ? `<h2>${S.t('Aufgaben')}</h2>\n  <table class="tasks"><thead><tr><th></th><th>${S.t('Aufgabe')}</th><th>${S.t('Verantwortlich')}</th><th>${S.t('Frist')}</th></tr></thead><tbody>${tasks().map(t =>
         `<tr><td>${t.done ? '✓' : ''}</td><td>${escapeHtml(t.text)}</td><td>${escapeHtml(t.owner)}</td><td>${escapeHtml(S.protocolCore.dueText(t.due))}</td></tr>`).join('')}</tbody></table>` : ''}
   ${markersHtml}
-  <h2>Transkript</h2>
+  <h2>${S.t('Transkript')}</h2>
   <div class="transcript">
   ${segmentsHtml}
   </div>
-  <footer>Erstellt mit Unisono · ${escapeHtml(m.dateText)}</footer>
+  <footer>${S.t('Erstellt mit Unisono · {1}', escapeHtml(m.dateText))}</footer>
 </main>
 ${audioSrc ? `<script>
   const audio = document.getElementById('audio');

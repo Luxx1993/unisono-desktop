@@ -152,7 +152,7 @@ window.Unisono = window.Unisono || {};
         id = keyIdOf(id);
         const meta = keyMeta(id);
         const missing = missingSetting(id);
-        if (missing) throw new Error(`Bitte zuerst für ${meta.label} unter „API-Keys“ ${missing.label === 'Adresse' ? 'die Adresse' : `den ${missing.label}`} eintragen.`);
+        if (missing) throw new Error(S.t('Bitte zuerst für {1} unter „API-Keys“ dieses Feld ausfüllen: {2}.', meta.label, S.t(missing.label)));
         if (!keys[id] && !meta.keyOptional) throw new Error(`Bitte zuerst den API-Key für ${meta.label} unter „API-Keys“ eintragen.`);
         return keys[id] || '';
     }
@@ -390,7 +390,7 @@ window.Unisono = window.Unisono || {};
         const notes = [api.description];
         if (!vocab) notes.push('Fachbegriffe nur teilweise.');
         if (!S.canDiarize(selectedProvider, $('model-select').value)) notes.push(`${shortLabel(api)} trennt mit diesem Modell keine Sprecher.`);
-        $('provider-info').textContent = notes.join(' ');
+        $('provider-info').textContent = notes.map(s => S.t(s)).join(' ');
         const missing = !hasEngineKey(selectedProvider);
         $('provider-key-note').textContent = missing ? 'API-Key eintragen' : '';
         $('provider-key-note').classList.toggle('hidden', !missing);
@@ -425,6 +425,7 @@ window.Unisono = window.Unisono || {};
         const upgraded = S.upgradeEngine(values.provider || values['provider-select'], values['model-select']);
         values['model-select'] = upgraded.model;
         selectProvider(upgraded.id);
+        if (!('language-select' in values)) $('language-select').value = S.i18n.lang;
         for (const id of CONFIG_FIELDS) {
             if (!(id in values)) continue;
             if ($(id).type === 'checkbox') $(id).checked = values[id];
@@ -452,13 +453,13 @@ window.Unisono = window.Unisono || {};
         if ($('model-select').value === 'solaria-3' && $('language-select').value === 'auto') {
             hints.push('Solaria 3 braucht eine feste Sprache. Bitte eine Sprache wählen oder auf Solaria 1 wechseln.');
         }
-        $('model-hint').textContent = hints.join(' ');
+        $('model-hint').textContent = hints.map(s => S.t(s)).join(' ');
         $('model-hint').classList.toggle('hidden', !hints.length);
 
         const vocabHint = S.vocabulary.describe(vocabularySupport());
         const termCount = S.vocabulary.count();
         $('vocab-hint').textContent = vocabHint || (termCount
-            ? `Ausgeschaltet – ${termCount} Begriff${termCount === 1 ? '' : 'e'} werden nicht mitgeschickt.`
+            ? S.t('Ausgeschaltet – {1} nicht mitgeschickt.', S.tn(termCount, 'Begriff wird', 'Begriffe werden'))
             : 'Noch keine Fachbegriffe. Namen und Fachwörter in einer Liste verbessern die Erkennung.');
         $('vocab-hint-settings').textContent = vocabHint ? `Mit ${api.label}: ${vocabHint}` : '';
         $('vocab-hint-settings').classList.toggle('hidden', !vocabHint);
@@ -497,9 +498,9 @@ window.Unisono = window.Unisono || {};
         const problems = limitProblems(providerId);
         if (!problems.length) return '';
         const fitting = engineIdsWithKey().filter(id => id !== providerId && !limitProblems(id).length);
-        return problems.join(' ') + (fitting.length
-            ? ` Passende Anbieter: ${fitting.map(id => S.apis[id].label).join(', ')}.`
-            : ' Bitte die Datei kürzen oder teilen.');
+        return problems.map(s => S.t(s)).join(' ') + ' ' + (fitting.length
+            ? S.t('Passende Anbieter: {1}.', fitting.map(id => S.apis[id].label).join(', '))
+            : S.t('Bitte die Datei kürzen oder teilen.'));
     }
 
     // The duration is known once the player has read the file's metadata (usually instantly).
@@ -713,7 +714,7 @@ window.Unisono = window.Unisono || {};
             $('transcript-meta').replaceChildren(...[
                 duration > 0 ? S.format.clock(duration) : null,
                 speakers ? `${speakers} Sprecher` : null,
-                `${words.toLocaleString('de-DE')} Wörter`
+                S.tn(words, 'Wort', 'Wörter')
             ].filter(Boolean).map(text => h('span', { text })));
         });
     }
@@ -904,7 +905,7 @@ window.Unisono = window.Unisono || {};
             switchView(wanted || (touch ? 'record' : 'start'));
             if (restored) {
                 const name = S.state.get().fileName;
-                setStatus(`Letztes Transkript wiederhergestellt${name ? ` (${name})` : ''}. Du findest es unter „Transkript“.`, 'success');
+                setStatus(name ? `Letztes Transkript wiederhergestellt (${name}). Du findest es unter „Transkript“.` : 'Letztes Transkript wiederhergestellt. Du findest es unter „Transkript“.', 'success');
             }
         }
     }

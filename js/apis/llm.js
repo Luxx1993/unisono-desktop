@@ -45,7 +45,7 @@ window.Unisono = window.Unisono || {};
         }, 'Anthropic');
 
         if (data.stop_reason === 'refusal') {
-            throw new Error('Anfrage wurde vom Modell abgelehnt' + (data.stop_details?.explanation ? ': ' + data.stop_details.explanation : '.'));
+            throw new Error(data.stop_details?.explanation ? `Anfrage wurde vom Modell abgelehnt: ${data.stop_details.explanation}` : 'Anfrage wurde vom Modell abgelehnt.');
         }
         const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
         return data.stop_reason === 'max_tokens' ? text + '\n\n[… Ausgabe wegen Längenlimit abgeschnitten]' : text;

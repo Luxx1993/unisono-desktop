@@ -42,7 +42,7 @@ window.Unisono = window.Unisono || {};
     const MAX_TERMS_FOR_CLEANUP = 100;
 
     const config = {
-        engine: null, model: null, language: 'de', mode: 'tap', task: 'dictate', longDictation: true,
+        engine: null, model: null, language: S.i18n.lang, mode: 'tap', task: 'dictate', longDictation: true,
         miniSkin: 'cloud', miniPalette: S.orbs.DEFAULT_PALETTE, miniDim: true,
         style: 'cleanup', llmProvider: 'anthropic', llmModel: 'claude-haiku-5-5', autoCopy: true,
         live: false, liveModel: null
@@ -185,7 +185,7 @@ window.Unisono = window.Unisono || {};
             return 'Der Zugriff auf das Mikrofon wurde nicht erlaubt. Bitte im Browser für diese Seite freigeben.';
         }
         if (err?.name === 'NotFoundError') return 'Kein Mikrofon gefunden.';
-        return 'Das Mikrofon lässt sich nicht öffnen: ' + (err?.message || err);
+        return `Das Mikrofon lässt sich nicht öffnen: ${err?.message || err}`;
     }
 
     const rewording = () => config.task === 'reword';
@@ -224,7 +224,7 @@ window.Unisono = window.Unisono || {};
             stream.getTracks().forEach(t => t.stop());
             abortController = null;
             setPhase('idle');
-            return say('Die Aufnahme lässt sich nicht starten: ' + err.message, 'error');
+            return say(`Die Aufnahme lässt sich nicht starten: ${err.message}`, 'error');
         }
         setPhase('recording');
         if (pendingEnd === 'stop') stopRecording();
@@ -675,7 +675,7 @@ window.Unisono = window.Unisono || {};
             })));
         const words = core.wordCount($('dict-text').value);
         $('dict-meta').textContent = [
-            `${words} Wort${words === 1 ? '' : 'e'}`,
+            S.tn(words, 'Wort', 'Wörter'),
             last.seconds ? formatTime(last.seconds) : null,
             view === 'raw' ? last.rawLabel : last.styleName,
             last.kind === 'reword' && last.instruction ? `„${last.instruction}“` : null
@@ -707,7 +707,7 @@ window.Unisono = window.Unisono || {};
         if (phase === 'recording') {
             const n = rec?.parts.length || 0;
             if (rec?.live) return 'Aufnahme läuft · live';
-            return n ? `Aufnahme läuft · ${rec.done} von ${n} Teil${n === 1 ? '' : 'en'} transkribiert` : 'Aufnahme läuft';
+            return n ? S.t('Aufnahme läuft · {1} von {2} transkribiert', rec.done, S.tn(n, 'Teil', 'Teilen')) : 'Aufnahme läuft';
         }
         return { starting: 'Mikrofon wird geöffnet …', working: 'Wird verarbeitet …' }[phase] || 'Bereit';
     }
@@ -828,10 +828,12 @@ window.Unisono = window.Unisono || {};
         const chips = [{ id: core.RAW_STYLE_ID, name: 'Rohtext' }, ...styles].map(style =>
             el('button', {
                 type: 'button', class: 'engine-chip', 'aria-pressed': String(style.id === config.style), text: style.name,
+                'data-i18n-skip': style.custom ? '' : null,
                 onclick: () => setStyle(style.id)
             }));
         $('dict-styles').replaceChildren(...chips);
         const current = core.findStyle(config.style, customStyles);
+        $('dict-style-hint').toggleAttribute('data-i18n-skip', !!current?.custom);   // own styles are the user's words
         $('dict-style-hint').textContent = current
             ? current.prompt
             : 'Nur das Transkript der Engine, ohne KI-Schritt. Ersetzungen gelten trotzdem.';
@@ -846,8 +848,8 @@ window.Unisono = window.Unisono || {};
     function renderStyleList() {
         const items = core.allStyles(customStyles).map(style => el('li', { class: 'dict-style-item' },
             el('div', { class: 'min-w-0' },
-                el('p', { class: 'data-title', text: style.name + (style.custom ? '' : ' (eingebaut)') }),
-                el('p', { class: 't-small muted dict-style-prompt', text: style.prompt })),
+                el('p', { class: 'data-title', text: style.custom ? style.name : S.t('{1} (eingebaut)', S.t(style.name)), 'data-i18n-skip': style.custom ? '' : null }),
+                el('p', { class: 't-small muted dict-style-prompt', text: style.prompt, 'data-i18n-skip': style.custom ? '' : null })),
             el('div', { class: 'dict-style-actions' },
                 el('button', { type: 'button', class: 'btn-text', text: style.custom ? 'Bearbeiten' : 'Als Vorlage', onclick: () => editStyle(style) }),
                 style.custom ? el('button', { type: 'button', class: 'btn-text is-danger', text: 'Löschen', onclick: () => deleteStyle(style) }) : null)));
@@ -966,7 +968,7 @@ window.Unisono = window.Unisono || {};
         if (liveOn()) notes.push('Live: Der Text erscheint beim Sprechen; das Modell oben gilt nur, falls die Live-Verbindung ausfällt und die Aufnahme danach transkribiert wird.');
         const vocab = api.vocabularySupport?.(config.model) ? S.vocabulary.describe(api.vocabularySupport(config.model)) : '';
         if (vocab) notes.push(vocab);
-        $('dict-engine-note').textContent = notes.join(' ');
+        $('dict-engine-note').textContent = notes.map(s => S.t(s)).join(' ');
         $('dict-engine-note').classList.toggle('hidden', !notes.length);
     }
 
@@ -1001,7 +1003,7 @@ window.Unisono = window.Unisono || {};
     function renderHistory() {
         $('dict-history-empty').classList.toggle('hidden', history.length > 0);
         $('dict-history-clear').classList.toggle('hidden', history.length === 0);
-        const when = at => new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const when = at => new Date(at).toLocaleString(S.i18n.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
         $('dict-history').replaceChildren(...history.map(item => el('li', { class: 'dict-history-item' },
             el('div', { class: 'dict-history-head' },
                 el('span', { class: 't-mono muted', text: `${when(item.at)} · ${item.kind === 'reword' ? 'Umformuliert' : item.styleName || 'Rohtext'} · ${core.wordCount(item.text)} Wörter` }),
@@ -1010,7 +1012,7 @@ window.Unisono = window.Unisono || {};
                     el('button', { type: 'button', class: 'icon-btn is-small', 'aria-label': 'Anzeigen', title: 'Oben anzeigen', onclick: () => openFromHistory(item) }, S.icon('eye')),
                     el('button', { type: 'button', class: 'icon-btn is-small', 'aria-label': 'Löschen', title: 'Löschen', onclick: () => removeFromHistory(item.id) }, S.icon('trash')))),
             item.kind === 'reword' && item.instruction ? el('p', { class: 't-small muted', text: `Anweisung: ${item.instruction}` }) : null,
-            el('p', { class: 'dict-history-text', text: item.text }))));
+            el('p', { class: 'dict-history-text', text: item.text, 'data-i18n-skip': '' }))));
     }
 
     function openFromHistory(item) {
@@ -1048,7 +1050,7 @@ window.Unisono = window.Unisono || {};
         const saved = core.savedSeconds(stats.words, stats.spokenSeconds);
         const avg = stats.dictations ? stats.words / stats.dictations : 0;
         const pace = stats.spokenSeconds ? stats.words / (stats.spokenSeconds / 60) : 0;
-        const nf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+        const nf = new Intl.NumberFormat(S.i18n.locale, { maximumFractionDigits: 1 });
         const streak = core.currentStreak(stats);
         const cards = [
             ['Diktate', nf.format(stats.dictations)],
@@ -1058,7 +1060,7 @@ window.Unisono = window.Unisono || {};
             ['Tempo', `${nf.format(pace)} Wörter/min`],
             ['Zeichen', nf.format(stats.chars)],
             ['Umformulierungen', nf.format(stats.rewordings)],
-            ['Serie', `${streak} Tag${streak === 1 ? '' : 'e'}`, `Beste: ${stats.streakBest}`],
+            ['Serie', S.tn(streak, 'Tag', 'Tage'), `Beste: ${stats.streakBest}`],
             ['Diesen Monat', `${nf.format(core.wordsThisMonth(stats))} Wörter`]
         ];
         const week = core.activity(stats);
@@ -1075,7 +1077,7 @@ window.Unisono = window.Unisono || {};
             el('div', { class: 'stat-week', 'aria-label': 'Wörter der letzten sieben Tage' },
                 ...week.map(d => el('div', { class: 'stat-day', title: `${d.words} Wörter` },
                     el('span', { class: 'stat-bar' + (d.words ? ' has-words' : ''), style: `height: ${d.words ? Math.max(8, Math.round(d.words / max * 64)) : 3}px` }),
-                    el('span', { class: 't-mono muted', text: new Date(d.day * 86400000).toLocaleDateString('de-DE', { weekday: 'narrow', timeZone: 'UTC' }) })))));
+                    el('span', { class: 't-mono muted', text: new Date(d.day * 86400000).toLocaleDateString(S.i18n.locale, { weekday: 'narrow', timeZone: 'UTC' }) })))));
     }
 
     function clearStats() {
@@ -1114,7 +1116,7 @@ window.Unisono = window.Unisono || {};
 
     const countLabel = () => {
         const n = rules.filter(r => r.from.trim()).length;
-        return `${n} Regel${n === 1 ? '' : 'n'}`;
+        return S.tn(n, 'Regel', 'Regeln');
     };
 
     // --- Public ---------------------------------------------------------------------------------
@@ -1137,7 +1139,7 @@ window.Unisono = window.Unisono || {};
             if (last.view === 'raw' && last.raw !== last.text) last.raw = $('dict-text').value;
             else last.text = $('dict-text').value;
             const words = core.wordCount($('dict-text').value);
-            $('dict-meta').textContent = $('dict-meta').textContent.replace(/^\d+ Wort(e)?/, `${words} Wort${words === 1 ? '' : 'e'}`);
+            $('dict-meta').textContent = [S.tn(words, 'Wort', 'Wörter'), ...$('dict-meta').textContent.split(' · ').slice(1)].join(' · ');
             emit('result', currentResult());
         });
         $('dict-copy').addEventListener('click', () => S.ui.copy($('dict-text').value));

@@ -141,7 +141,7 @@ window.Unisono = window.Unisono || {};
             S.editor.setText(id, seg.text.replace(re, () => value));
         }
         run();
-        S.ui.setStatus(`${count} Ersetzung${count === 1 ? '' : 'en'} vorgenommen.`, 'success');
+        S.ui.setStatus(S.t('Ersetzt: {1}.', S.tn(count, 'Stelle', 'Stellen')), 'success');
     }
 
     function setQuery(value) {

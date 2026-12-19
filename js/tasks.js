@@ -83,7 +83,7 @@ window.Unisono = window.Unisono || {};
             });
             const found = core.mergeTasks(S.state.get().tasks, core.parseTasks(answer));
             const added = S.state.addTasks(found);
-            S.ui.setStatus(added ? `${added} Aufgabe${added === 1 ? '' : 'n'} gefunden.` : 'Keine neuen Aufgaben gefunden.', added ? 'success' : 'note');
+            S.ui.setStatus(added ? S.t('Gefunden: {1}.', S.tn(added, 'Aufgabe', 'Aufgaben')) : 'Keine neuen Aufgaben gefunden.', added ? 'success' : 'note');
         } catch (err) {
             S.ui.showError('Aufgaben erkennen nicht möglich', err);
         } finally {
