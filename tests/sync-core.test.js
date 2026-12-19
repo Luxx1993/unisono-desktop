@@ -161,6 +161,7 @@ test('transcripts go up without the audio flag; huge raw answers stay local', ()
 test('versions: archive entries by updatedAt, dictations by their time', () => {
     assert.equal(core.transcriptVersion({ updatedAt: T2, createdAt: T1 }), T2);
     assert.equal(core.dictationVersion({ at: Date.parse(T1) }), T1);
+    assert.equal(core.dictationVersion({ at: Date.parse(T1), editedAt: Date.parse(T2) }), T2);
 });
 
 // --- Backup ----------------------------------------------------------------------------------------

@@ -146,6 +146,11 @@
         return (Array.isArray(list) ? list : []).filter(e => e.id !== id);
     }
 
+    // editedAt (time of the last edit, ms) and device ('r1', 'android'; none = this browser) come from
+    // diktat on Android and the Rabbit R1 through the account; kept so an edit there is not undone here
+    // (sync-core's dictationVersion) and the history can say where a dictation was made.
+    const DEVICES = ['r1', 'android'];
+
     function sanitizeHistory(list) {
         if (!Array.isArray(list)) return [];
         return list
@@ -159,7 +164,9 @@
                 text: e.text,
                 seconds: Number(e.seconds) || 0,
                 kind: e.kind === 'reword' ? 'reword' : 'dictation',
-                instruction: String(e.instruction || '')
+                instruction: String(e.instruction || ''),
+                ...(Number(e.editedAt) > 0 ? { editedAt: Number(e.editedAt) } : {}),
+                ...(DEVICES.includes(e.device) ? { device: e.device } : {})
             }))
             .slice(0, HISTORY_MAX);
     }
