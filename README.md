@@ -20,7 +20,7 @@
 - **Transkribieren:** [Fortschritt](#fortschritt-während-der-transkription), [Player und Redezeit](#player-sprecherspur-und-redezeit), [Suchen und Ersetzen](#suchen--ersetzen), [Mikrofonaufnahme](#mikrofonaufnahme), [Segment-Editor](#segment-editor), [Export](#export), [Fachbegriffe](#fachbegriffe)
 - **Danach:** [Archiv](#archiv), [Projekte, Protokolle und Aufgaben](#projekte-protokolle-und-aufgaben), [Meeting-Aufnahme](#meeting-aufnahme-modul)
 - **Anbieter und Preise:** [Anbieter und Modelle](#anbieter--modelle), [Grenzen](#grenzen-der-anbieter), [Preise](#preise-der-spracherkennung), [Preisvergleich API oder Abo](#preisvergleich-api-oder-abo)
-- [Handy und Tablet](#handy-und-tablet) · [Konto und Sync](#konto-und-sync-optional) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
+- [Handy und Tablet](#handy-und-tablet) · [Konto und Sync](#konto-und-sync-optional) · [Rabbit R1](#rabbit-r1-diktat-r1) · [Datenschutz](#datenschutz) · [Projektstruktur](#projektstruktur) · [Design anpassen](#design-anpassen) · [Ausblick](#ausblick)
 
 ## Auf einen Blick
 
@@ -225,7 +225,7 @@ Unter **Fachbegriffe** pflegst du eine Liste mit Namen, Firmen, Fachwörtern und
 | Anbieter | Parameter | Grenzen |
 |---|---|---|
 | Gladia | `custom_vocabulary_config` | – |
-| ElevenLabs | `keyterms` (nur Scribe v2) | max. 100 Begriffe à 50 Zeichen, ca. 30 % Aufpreis |
+| ElevenLabs | `keyterms` (Scribe v2 und v3) | max. 100 Begriffe à 50 Zeichen, 20 % Aufpreis |
 | AssemblyAI | `keyterms_prompt` (Universal-3.5 Pro), `word_boost` (Universal-2) | max. 1.000 Begriffe à 6 Wörter |
 | Mistral | `context_bias` | max. 100 Begriffe (für Deutsch laut Mistral noch experimentell) |
 
@@ -607,6 +607,12 @@ Unter **Konto und Sync → API-Keys → Verschlüsselt im Konto ablegen** legst 
 - **Einmal pro Gerät:** Nach der Eingabe bleibt der abgeleitete Schlüssel als *nicht exportierbarer* `CryptoKey` in IndexedDB (`unisono-vault`). Er lässt sich benutzen, aber nicht auslesen. Danach fragt Unisono auf diesem Gerät nicht mehr, bis du **Auf diesem Gerät vergessen** wählst, alles zurücksetzt oder das Sync-Passwort anderswo geändert wird.
 - Abgleich wie bei den Einstellungen: Änderungen gehen in beide Richtungen; auf einem neuen Gerät gewinnen beim ersten Entsperren die Keys aus dem Konto.
 - **Sync-Passwort vergessen:** Die Keys im Konto lassen sich nicht wiederherstellen. **Sync-Passwort vergessen?** löscht sie im Konto; danach legst du ein neues fest und die Keys aus diesem Browser gehen wieder hoch. **Key-Sync beenden** löscht die verschlüsselten Keys im Konto, die Keys in den Browsern bleiben.
+
+### Rabbit R1 (diktat r1)
+
+Die Creation **diktat r1** macht den Rabbit R1 zum Diktiergerät: aufnehmen, in der Cloud transkribieren, aufräumen und nur den Text speichern. Mit Konto landen Notizen im Diktat-Verlauf und längere Gespräche (mit Sprechern) im Archiv; das Audio bleibt auf dem R1. Code und Installation: [r1-creations, Zweig `creation/diktat-r1`](https://github.com/Luxx1993/r1-creations/tree/creation/diktat-r1).
+
+Auf dem R1 einmal mit E-Mail und Passwort anmelden und die Keys mit dem Sync-Passwort entsperren (Google-Login geht in der WebView des R1 nicht). Dafür müssen die Keys unter **Konto und Sync → API-Keys** verschlüsselt im Konto liegen. Ohne Konto tippt man die Keys auf dem R1 ein.
 
 ### Einrichtung (Supabase)
 
