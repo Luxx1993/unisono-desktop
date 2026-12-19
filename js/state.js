@@ -150,7 +150,7 @@ window.Unisono = window.Unisono || {};
         for (const s of segments) {
             if (s.speaker != null && !ids.includes(s.speaker)) ids.push(s.speaker);
         }
-        state.speakers = ids.map(id => ({ id, name: 'Sprecher ' + id }));
+        state.speakers = ids.map(id => ({ id, name: S.t('Sprecher {1}', id) }));
         const normalized = segments.map(s => ({
             speaker: s.speaker ?? null,
             start: roundMs(s.start),
@@ -216,7 +216,7 @@ window.Unisono = window.Unisono || {};
         let i = 0;
         while (getSpeaker(speakerLetter(i))) i++;
         const id = speakerLetter(i);
-        state.speakers.push({ id, name: 'Sprecher ' + id });
+        state.speakers.push({ id, name: S.t('Sprecher {1}', id) });
         emit('speakers');
         return id;
     }

@@ -29,8 +29,8 @@ window.Unisono = window.Unisono || {};
         const day = new Date().toISOString().slice(0, 10);
         S.export.download(JSON.stringify(backup, null, 2), `unisono-sicherung-${day}.json`, 'application/json;charset=utf-8');
         const terms = core.importSummary({ terms: S.vocabulary.getText() }).terms;
-        S.ui.setStatus(`Sicherung gespeichert: ${transcripts.length} Transkript${transcripts.length === 1 ? '' : 'e'}, `
-            + `${dictations.length} Diktat${dictations.length === 1 ? '' : 'e'}, ${terms} Fachbegriff${terms === 1 ? '' : 'e'} und die Einstellungen. Ohne API-Keys und Audio.`, 'success');
+        S.ui.setStatus(S.t('Sicherung gespeichert: {1}, {2}, {3} und die Einstellungen. Ohne API-Keys und Audio.',
+            S.tn(transcripts.length, 'Transkript', 'Transkripte'), S.tn(dictations.length, 'Diktat', 'Diktate'), S.tn(terms, 'Fachbegriff', 'Fachbegriffe')), 'success');
     }
 
     function init() {

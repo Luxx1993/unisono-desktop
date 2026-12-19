@@ -236,8 +236,9 @@ window.Unisono = window.Unisono || {};
         S.app.switchView('start');
         const diarize = document.getElementById('diarize');
         if (diarize && !diarize.disabled) diarize.checked = true;
-        S.ui.setStatus(`Meeting-Aufnahme (${S.format.clock(seconds)}) bereit. Mit einer Engine mit Sprechertrennung transkribieren`
-            + (file.unisonoMeeting ? '; dein Mikrofon wird danach als „Ich“ erkannt.' : '.'), 'success');
+        S.ui.setStatus(file.unisonoMeeting
+            ? `Meeting-Aufnahme (${S.format.clock(seconds)}) bereit. Mit einer Engine mit Sprechertrennung transkribieren; dein Mikrofon wird danach als „Ich“ erkannt.`
+            : `Meeting-Aufnahme (${S.format.clock(seconds)}) bereit. Mit einer Engine mit Sprechertrennung transkribieren.`, 'success');
     }
 
     S.meeting = { open, isActive: () => !!rec, stop };

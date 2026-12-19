@@ -243,7 +243,7 @@ window.Unisono = window.Unisono || {};
     }
 
     // --- Page ---------------------------------------------------------------------------------------
-    const dateFmt = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const dateFmt = new Intl.DateTimeFormat(S.i18n.locale, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const hours = seconds => seconds >= 3600
         ? (seconds / 3600).toFixed(1).replace('.', ',') + ' h'
         : seconds > 0 && seconds < 60 ? '< 1 min' : Math.round(seconds / 60) + ' min';
@@ -256,7 +256,7 @@ window.Unisono = window.Unisono || {};
         renderPending();
         const list = entries.filter(e => core.matches(e, query)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
         $('archive-count').textContent = entries.length
-            ? (query ? `${list.length} von ${entries.length}` : `${entries.length} Transkript${entries.length === 1 ? '' : 'e'}`)
+            ? (query ? S.t('{1} von {2}', list.length, entries.length) : S.tn(entries.length, 'Transkript', 'Transkripte'))
             : '';
         $('archive-empty').classList.toggle('hidden', list.length > 0);
         $('archive-empty').textContent = entries.length
@@ -272,14 +272,14 @@ window.Unisono = window.Unisono || {};
             dateFmt.format(new Date(e.createdAt)),
             e.seconds ? S.format.clock(e.seconds) : null,
             e.speakers ? `${e.speakers} Sprecher` : null,
-            `${e.words.toLocaleString('de-DE')} Wörter`,
+            S.tn(e.words, 'Wort', 'Wörter'),
             e.provider ? providerName(e.provider) : null,
             e.hasAudio ? 'mit Audio' : null,
-            e.openTasks ? `${e.openTasks} offene Aufgabe${e.openTasks === 1 ? '' : 'n'}` : null
+            e.openTasks ? S.tn(e.openTasks, 'offene Aufgabe', 'offene Aufgaben') : null
         ].filter(Boolean).join(' · ');
         return el('li', { class: 'archive-row' + (e.id === currentId ? ' is-current' : '') },
             el('button', { type: 'button', class: 'archive-open', onclick: () => openEntry(e.id) },
-                el('span', { class: 'archive-title', text: e.title }),
+                el('span', { class: 'archive-title', text: e.title, 'data-i18n-skip': '' }),
                 el('span', { class: 't-small muted', text: meta }),
                 e.preview ? el('span', { class: 't-small archive-preview', text: e.preview }) : null),
             el('button', { type: 'button', class: 'icon-btn', 'aria-label': `„${e.title}“ löschen`, title: 'Löschen', onclick: () => deleteEntry(e.id) }, S.icon('trash')));
@@ -294,11 +294,11 @@ window.Unisono = window.Unisono || {};
             el('div', { class: 'stat-grid' },
                 tile('Transkripte', String(st.count)),
                 tile('Audio gesamt', hours(st.seconds)),
-                tile('Wörter', st.words.toLocaleString('de-DE')),
+                tile('Wörter', st.words.toLocaleString(S.i18n.locale)),
                 tile('Diesen Monat', String(st.monthCount), st.monthCount ? hours(st.monthSeconds) : null)),
             st.byProvider.length
-                ? el('p', { class: 't-small muted', text: 'Nach Engine: ' + st.byProvider.map(p => `${providerName(p.id)} ${p.count}× (${hours(p.seconds)})`).join(' · ') })
-                : null);
+                ? el('p', { class: 't-small muted', text: S.t('Nach Engine:') + ' ' + st.byProvider.map(p => `${providerName(p.id)} ${p.count}× (${hours(p.seconds)})`).join(' · ') })
+                : '');
     }
 
     function renderPending() {
@@ -309,7 +309,7 @@ window.Unisono = window.Unisono || {};
             : 'Offline. Sobald wieder eine Verbindung besteht, wird automatisch transkribiert.';
         $('archive-pending').replaceChildren(...pending.map(p => el('li', { class: 'archive-row' },
             el('div', { class: 'archive-open' },
-                el('span', { class: 'archive-title', text: p.name }),
+                el('span', { class: 'archive-title', text: p.name, 'data-i18n-skip': '' }),
                 el('span', { class: 't-small muted', text: [dateFmt.format(new Date(p.addedAt)), S.apis[p.provider]?.label.split(' (')[0], (p.blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB'].filter(Boolean).join(' · ') }),
                 p.busy ? el('span', { class: 't-small', text: 'Wird transkribiert …' }) : null,
                 p.error ? el('span', { class: 't-small archive-error', text: p.error }) : null),

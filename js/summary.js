@@ -6,8 +6,12 @@
 window.Unisono = window.Unisono || {};
 (function (S) {
     const core = S.protocolCore;
+    // The answer comes in the interface language; the instructions themselves stay German.
+    const ANSWER_LANGUAGE = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch' }[S.i18n.lang] || 'Deutsch';
     const SYSTEM = 'Du bist ein sorgfältiger Assistent, der Gesprächstranskripte auswertet. '
-        + 'Antworte auf Deutsch in Markdown. Gib nur Inhalte wieder, die im Transkript vorkommen. '
+        + `Antworte auf ${ANSWER_LANGUAGE} in Markdown`
+        + (S.i18n.lang === 'de' ? '. ' : ' und übersetze auch die Überschriften und Spaltennamen der Vorlage. ')
+        + 'Gib nur Inhalte wieder, die im Transkript vorkommen. '
         + 'Das Transkript ist automatisch erstellt und kann Erkennungsfehler enthalten.';
 
     const $ = id => document.getElementById(id);
@@ -33,7 +37,7 @@ window.Unisono = window.Unisono || {};
         const p = S.people?.activeProject();
         return {
             project: project?.name || null,
-            date: createdAt ? new Date(createdAt).toLocaleDateString('de-DE') : null,
+            date: createdAt ? new Date(createdAt).toLocaleDateString(S.i18n.locale) : null,
             speakers: speakers.filter(s => used.has(s.id)).map(s => s.name),
             people: p?.people || [],
             markers: markers.map(m => ({ time: S.format.clock(m.time), label: m.label }))

@@ -31,7 +31,7 @@ window.Unisono = window.Unisono || {};
         $('marker-card').classList.toggle('hidden', !segments.length || !markers.length);
         const own = markers.filter(m => m.kind === 'mark').length;
         const gaps = markers.length - own;
-        $('marker-count').textContent = [own && `${own} Merker`, gaps && `${gaps} Unterbrechung${gaps === 1 ? '' : 'en'}`].filter(Boolean).join(' · ');
+        $('marker-count').textContent = [own && S.tn(own, 'Merker', 'Merker'), gaps && S.tn(gaps, 'Unterbrechung', 'Unterbrechungen')].filter(Boolean).join(' · ');
         $('marker-list').replaceChildren(...markers.map(m => {
             const item = el('li', 'marker-item' + (m.kind === 'gap' ? ' is-gap' : ''));
             item.dataset.marker = m.id;
