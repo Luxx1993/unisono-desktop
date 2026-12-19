@@ -224,7 +224,8 @@
     }
 
     const transcriptVersion = entry => entry?.updatedAt || entry?.createdAt || new Date(0).toISOString();
-    const dictationVersion = entry => new Date(Number(entry?.at) || 0).toISOString();
+    // The time of the last change: an edit (editedAt, set by diktat on Android), else the dictation itself.
+    const dictationVersion = entry => new Date(Number(entry?.editedAt) || Number(entry?.at) || 0).toISOString();
 
     // --- Backup ----------------------------------------------------------------------------------
     // One JSON file with everything Unisono keeps, except API keys and audio.

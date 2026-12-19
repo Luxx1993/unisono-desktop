@@ -1002,9 +1002,10 @@ window.Unisono = window.Unisono || {};
         $('dict-history-empty').classList.toggle('hidden', history.length > 0);
         $('dict-history-clear').classList.toggle('hidden', history.length === 0);
         const when = at => new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const from = { r1: ' · Rabbit R1', android: ' · diktat (Handy)' };
         $('dict-history').replaceChildren(...history.map(item => el('li', { class: 'dict-history-item' },
             el('div', { class: 'dict-history-head' },
-                el('span', { class: 't-mono muted', text: `${when(item.at)} · ${item.kind === 'reword' ? 'Umformuliert' : item.styleName || 'Rohtext'} · ${core.wordCount(item.text)} Wörter` }),
+                el('span', { class: 't-mono muted', text: `${when(item.at)} · ${item.kind === 'reword' ? 'Umformuliert' : item.styleName || 'Rohtext'} · ${core.wordCount(item.text)} Wörter${from[item.device] || ''}${item.editedAt ? ' · bearbeitet' : ''}` }),
                 el('div', { class: 'dict-history-actions' },
                     el('button', { type: 'button', class: 'icon-btn is-small', 'aria-label': 'Kopieren', title: 'Kopieren', onclick: () => S.ui.copy(item.text) }, S.icon('copy')),
                     el('button', { type: 'button', class: 'icon-btn is-small', 'aria-label': 'Anzeigen', title: 'Oben anzeigen', onclick: () => openFromHistory(item) }, S.icon('eye')),
