@@ -133,6 +133,7 @@ Unisono.i18n.rows([
     ['Merker {1} gesetzt bei {2}', 'Marker {1} set at {2}', 'Repère {1} posé à {2}', 'Marca {1} puesta en {2}', 'Segnaposto {1} messo a {2}'],
     ['Die Aufnahme ist leer – es kamen keine Audiodaten vom Mikrofon.', 'The recording is empty – no audio came from the microphone.', 'L’enregistrement est vide – aucune donnée audio n’est venue du micro.', 'La grabación está vacía: no llegó audio del micrófono.', 'La registrazione è vuota: dal microfono non è arrivato audio.'],
     ['{1} Merker', '{1} markers', '{1} repères', '{1} marcas', '{1} segnaposto'],
+    ['1 Merker', '1 marker', '1 repère', '1 marca', '1 segnaposto'],
     ['ca. {1}', 'about {1}', 'env. {1}', 'unos {1}', 'circa {1}'],
     ['Eine Aufnahme vom {1} um {2} Uhr wurde nicht beendet ({3}{4}).', 'A recording from {1} at {2} was not finished ({3}{4}).', 'Un enregistrement du {1} à {2} n’a pas été terminé ({3}{4}).', 'Una grabación del {1} a las {2} no se terminó ({3}{4}).', 'Una registrazione del {1} alle {2} non è stata terminata ({3}{4}).'],
     ['Eine unterbrochene Aufnahme wurde gefunden. Unter „Aufnahme“ lässt sie sich wiederherstellen.', 'An interrupted recording was found. You can restore it under “Recording”.', 'Un enregistrement interrompu a été trouvé. Vous pouvez le restaurer sous « Enregistrement ».', 'Se encontró una grabación interrumpida. Puedes restaurarla en «Grabación».', 'È stata trovata una registrazione interrotta. Puoi ripristinarla in «Registrazione».'],

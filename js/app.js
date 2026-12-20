@@ -713,7 +713,7 @@ window.Unisono = window.Unisono || {};
             const words = segments.reduce((n, s) => n + (s.text.match(/\S+/g)?.length || 0), 0);
             $('transcript-meta').replaceChildren(...[
                 duration > 0 ? S.format.clock(duration) : null,
-                speakers ? `${speakers} Sprecher` : null,
+                speakers ? S.t(speakers === 1 ? '1 Sprecher' : '{1} Sprecher', speakers) : null,
                 S.tn(words, 'Wort', 'Wörter')
             ].filter(Boolean).map(text => h('span', { text })));
         });

@@ -449,8 +449,8 @@ window.Unisono = window.Unisono || {};
         $('rec-result-name').textContent = lastRecording.name;
         $('rec-result-meta').textContent = [
             seconds ? S.format.clock(seconds) : null,
-            `${(lastRecording.size / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`,
-            count ? `${count} Merker` : null
+            `${(lastRecording.size / (1024 * 1024)).toLocaleString(S.i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`,
+            count ? S.t(count === 1 ? '1 Merker' : '{1} Merker', count) : null
         ].filter(Boolean).join(' · ');
         $('rec-result').classList.remove('hidden');
         updateStartButton();

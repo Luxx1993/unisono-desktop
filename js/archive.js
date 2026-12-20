@@ -271,7 +271,7 @@ window.Unisono = window.Unisono || {};
             e.project || null,
             dateFmt.format(new Date(e.createdAt)),
             e.seconds ? S.format.clock(e.seconds) : null,
-            e.speakers ? `${e.speakers} Sprecher` : null,
+            e.speakers ? S.t(e.speakers === 1 ? '1 Sprecher' : '{1} Sprecher', e.speakers) : null,
             S.tn(e.words, 'Wort', 'Wörter'),
             e.provider ? providerName(e.provider) : null,
             e.hasAudio ? 'mit Audio' : null,

@@ -88,6 +88,7 @@ Unisono.i18n.rows([
     ['Transkription abgeschlossen ({1}).', 'Transcription finished ({1}).', 'Transcription terminée ({1}).', 'Transcripción terminada ({1}).', 'Trascrizione completata ({1}).'],
     ['Transkription abgebrochen. Beim Anbieter bereits hochgeladene Daten löscht er nach seinen eigenen Regeln.', 'Transcription cancelled. Data already uploaded is deleted by the provider according to its own rules.', 'Transcription annulée. Les données déjà envoyées sont supprimées par le fournisseur selon ses propres règles.', 'Transcripción cancelada. El proveedor borra los datos ya subidos según sus propias normas.', 'Trascrizione annullata. I dati già caricati vengono eliminati dal provider secondo le sue regole.'],
     ['{1} Sprecher', '{1} speakers', '{1} intervenants', '{1} hablantes', '{1} parlanti'],
+    ['1 Sprecher', '1 speaker', '1 intervenant', '1 hablante', '1 parlante'],
     ['Wort', 'Word', 'Mot', 'Palabra', 'Parola'],
     ['Wörter', 'Words', 'Mots', 'Palabras', 'Parole'],
     ['Keine Audiodatei geladen', 'No audio file loaded', 'Aucun fichier audio chargé', 'No hay archivo de audio cargado', 'Nessun file audio caricato'],
