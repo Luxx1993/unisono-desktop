@@ -5,22 +5,22 @@
  * (there are no word timestamps; asking for them is an error). Parameters as documented on
  * https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-files (read on 2026-12-22).
  *
- * The region is chosen in the key row, EU unless the user picks Global. A model the EU endpoint does not
- * offer ends in a message; the request never moves to the global endpoint by itself.
+ * The region is chosen with the model (mistral-region.js), EU unless the user picks a "(Global)" one. A model the
+ * EU endpoint does not offer ends in a message; the request never moves to the global endpoint by itself.
  */
 window.Unisono = window.Unisono || {};
 (function (S) {
-    const HOSTS = { eu: 'https://api.eu.mistral.ai', global: 'https://api.mistral.ai' };
-    const region = () => S.providerSettings.get('mistral', 'region') === 'global' ? 'global' : 'eu';
-    const base = () => HOSTS[region()] + '/v1';
+    const region = S.mistralRegion;
+    const base = model => 'https://' + region.host(model) + '/v1';
     const bearer = key => ({ 'Authorization': 'Bearer ' + key });
 
     // Voxtral 3.1 (Dezember 2026, Public Preview): Small ist der Standard und am genauesten, Mini schneller.
     // Voxtral 3 wird nicht mehr angeboten; wer es gewählt hatte, landet beim ersten Modell der Liste.
-    const MODELS = [
+    const NAMES = [
         { id: 'voxtral-small-transcribe-3-1', name: 'Voxtral Small Transcribe 3.1 (Preview, genauestes Modell)' },
         { id: 'voxtral-mini-transcribe-3-1', name: 'Voxtral Mini Transcribe 3.1 (Preview, schneller)' }
     ];
+    const MODELS = region.both(NAMES);
 
     // Every id and alias in the answer of GET /v1/models; null when the answer is not a list.
     function offered(answer) {
@@ -43,17 +43,17 @@ window.Unisono = window.Unisono || {};
     async function checkEuModel(key, model, signal) {
         let models = euLists.get(key);
         if (!models) {
-            models = offered(await S.http.fetchJson(HOSTS.eu + '/v1/models', { headers: bearer(key), signal }, 'Mistral'));
+            models = offered(await S.http.fetchJson(base(model) + '/models', { headers: bearer(key), signal }, 'Mistral'));
             if (models) euLists.set(key, models);
         }
         if (models && !models.has(model)) {
-            throw new Error(`Das Modell „${model}“ gibt es am EU-Endpunkt von Mistral nicht. Es wurde nichts gesendet. Bitte ein anderes Modell wählen oder unter „API-Keys“ die Region auf „Global“ stellen.`);
+            throw new Error(`Das Modell „${model}“ gibt es am EU-Endpunkt von Mistral nicht. Es wurde nichts gesendet. Bitte ein anderes Modell wählen oder dasselbe mit „(Global)“.`);
         }
     }
 
     function buildForm(file, { model, language = 'de', diarize, vocabulary }) {
         const form = new FormData();
-        form.append('model', model);
+        form.append('model', region.plain(model));
         form.append('file', file);
         if (language && language !== 'auto') form.append('language', language.split('-')[0]);
         form.append('timestamp_granularities', 'segment');   // needed for diarize; "word" is refused
@@ -64,15 +64,13 @@ window.Unisono = window.Unisono || {};
 
     async function transcribe(file, options) {
         const { key, model, diarize, signal, onStage, onUpload } = options;
-        // Read once: a change of the region while the check runs must not redirect this file.
-        const target = region();
         const form = buildForm(file, options);
         let raw;
         try {
-            if (target === 'eu') await checkEuModel(key, model, signal);
-            onStage('upload', `Sende Audio an Mistral Voxtral (${model}) …`);
+            if (!region.isGlobal(model)) await checkEuModel(key, model, signal);
+            onStage('upload', `Sende Audio an Mistral Voxtral (${region.plain(model)}, ${region.isGlobal(model) ? 'Global' : 'EU'}) …`);
             // Synchronous: the answer arrives once Mistral has processed the whole file.
-            raw = await S.http.send(HOSTS[target] + '/v1/audio/transcriptions', {
+            raw = await S.http.send(base(model) + '/audio/transcriptions', {
                 headers: bearer(key),
                 body: form,
                 signal,
@@ -109,13 +107,8 @@ window.Unisono = window.Unisono || {};
                 '„API Keys“ öffnen, „Create new key“ wählen und den Key sofort kopieren.',
                 'Hier einfügen. Ein neuer Key ist manchmal erst nach wenigen Minuten aktiv.'
             ],
-            note: 'Mistral sitzt in Frankreich (EU).'
+            note: 'Mistral sitzt in Frankreich (EU). Jedes Modell gibt es zweimal: „(EU)“ rechnet nur in der EU und kostet etwa 10 % mehr, bei „(Global)“ sagt Mistral keinen Verarbeitungsort zu.'
         },
-        settings: [{
-            field: 'region', label: 'Region', options: [['', 'EU'], ['global', 'Global']],
-            note: 'Gilt für Dateien und Diktate. EU kostet laut Mistral etwa 10 % mehr. „Live mitschreiben“ und das Aufräumen mit Mistral nutzen immer den globalen Endpunkt, für den Mistral keinen Verarbeitungsort zusagt.'
-        }],
-        usesEu: () => region() === 'eu',
         // Voxtral 3 takes phrases and has no fixed number of terms; they share the model's context with the audio.
         vocabularySupport: () => ({}),
         limits: () => ({ maxBytes: 2 * 1024 * 1024 * 1024 }),
@@ -124,11 +117,11 @@ window.Unisono = window.Unisono || {};
             headers: bearer(key),
             check: answer => {
                 const models = offered(answer);
-                const missing = models ? MODELS.filter(m => !models.has(m.id)).map(m => m.id) : [];
-                if (!missing.length || region() !== 'eu') return null;
+                const missing = models ? NAMES.filter(m => !models.has(m.id)).map(m => m.id) : [];
+                if (!missing.length) return null;
                 return {
-                    ok: missing.length < MODELS.length,
-                    message: `Key gültig. Am EU-Endpunkt fehlen: ${missing.join(', ')}. Dafür die Region auf „Global“ stellen oder ein anderes Modell wählen.`
+                    ok: missing.length < NAMES.length,
+                    message: `Key gültig. Am EU-Endpunkt fehlen: ${missing.join(', ')}. Dafür das Modell mit „(Global)“ oder ein anderes wählen.`
                 };
             }
         }),

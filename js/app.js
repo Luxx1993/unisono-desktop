@@ -190,11 +190,11 @@ window.Unisono = window.Unisono || {};
     // Providers that can transcribe live (from the Android app's catalog); Unisono itself records whole takes.
     const REALTIME_IDS = new Set(['openai', 'gemini', 'soniox', 'elevenlabs', 'deepgram', 'assembly', 'xai', 'mistral', 'gladia']);
     // Providers that keep the data in the EU by default, by their own documentation (Scaleway, OVHcloud). Mistral
-    // promises that only for its EU endpoint, which is the default region here (js/apis/mistral.js).
+    // promises that only for its EU endpoint, which is the default here (js/apis/mistral-region.js).
     // Gladia is French, but its documentation promises EU processing only for live transcription.
     const EU_IDS = new Set(['scaleway', 'ovhcloud']);
-    // Providers with an EU region to choose (in the key row; Azure through the region of the resource).
-    const hasEuRegion = id => id === 'azure' || (keyMeta(id)?.settings || []).some(f => f.field === 'region');
+    // Providers with an EU region to choose (in the key row; Azure through the region of the resource, Mistral with the model).
+    const hasEuRegion = id => id === 'azure' || id === 'mistral' || (keyMeta(id)?.settings || []).some(f => f.field === 'region');
     let keyFilter = 'all';
 
     function providerTags(id) {
@@ -217,7 +217,7 @@ window.Unisono = window.Unisono || {};
         const note = $('key-filter-note');
         note.textContent = keyFilter === 'realtime'
             ? 'Diese Anbieter können live mitschreiben. In Unisono geht das im Diktat bisher mit ElevenLabs, Deepgram, Mistral und Gladia („Live mitschreiben“ in den Einstellungen der Seite Diktat).'
-            : keyFilter === 'eu' ? 'Scaleway und OVHcloud verarbeiten die Daten laut ihrer Doku in der EU. Bei den Anbietern mit „EU-Region“ lässt sich die EU-Adresse in der Zeile einstellen (bei Azure über die Region der Ressource); bei Mistral ist sie voreingestellt.' : '';
+            : keyFilter === 'eu' ? 'Scaleway und OVHcloud verarbeiten die Daten laut ihrer Doku in der EU. Bei den Anbietern mit „EU-Region“ lässt sich die EU-Adresse in der Zeile einstellen (bei Azure über die Region der Ressource); bei Mistral wählst du sie mit dem Modell („(EU)“ ist voreingestellt).' : '';
         note.classList.toggle('hidden', !note.textContent);
         $('key-filter-count').textContent = `${shown} Anbieter`;
     }

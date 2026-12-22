@@ -38,7 +38,7 @@ test('text models show input / output per million tokens', () => {
     assert.equal(prices.formatChat(prices.chatPrice('scaleway', 'gpt-oss-120b')), '0,15 / 0,60 €/M');
     assert.equal(prices.formatChat(prices.chatPrice('openrouter', 'minimax/minimax-m3.1-flash:free')), '0 / 0 €/M');
     assert.equal(prices.chatLabel('groq', 'unknown'), 'unknown');
-    assert.equal(prices.chatLabel('mistral', 'mistral-small-2603', 'Mistral Small 4'), 'Mistral Small 4 · 0,1337 / 0,535 €/M');
+    assert.equal(prices.chatLabel('mistral', 'mistral-small-2603@global', 'Mistral Small 4'), 'Mistral Small 4 · 0,1337 / 0,535 €/M');
     assert.equal(prices.chatLabel('openai', 'gpt-6-luna'), 'gpt-6-luna · 0,0892 / 0,4458 €/M');
 });
 
@@ -49,9 +49,10 @@ test('a router adds its surcharge behind the price', () => {
 });
 
 test('Mistral shows the EU surcharge as an estimate, the global region the list price', () => {
-    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1', 'Small', false, true), 'Small · ca. 0,2354 €/h (EU, +10 % geschätzt)');
-    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1', 'Small', false, false), 'Small · 0,214 €/h');
-    assert.equal(prices.label('mistral', 'voxtral-mini-transcribe-realtime-3', 'Live', true, true), 'Live · 0,428 €/h');
+    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1', 'Small'), 'Small · ca. 0,2354 €/h');
+    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1@global', 'Small'), 'Small · 0,214 €/h');
+    assert.equal(prices.label('mistral', 'voxtral-mini-transcribe-realtime-3@global', 'Live', true), 'Live · 0,428 €/h');
+    assert.equal(prices.chatLabel('mistral', 'mistral-small-2603', 'Small 4'), 'Small 4 · ca. 0,1471 / 0,5885 €/M');
 });
 
 if (failed) { console.log(failed + ' FEHLER'); process.exit(1); }

@@ -9,10 +9,11 @@ async function test(name, fn) {
     try { await fn(); console.log('ok   ' + name); } catch (err) { failed += 1; console.log('FAIL ' + name + '\n     ' + err.message); }
 }
 
+const region = require('../js/apis/mistral-region.js');
 const SMALL = 'voxtral-small-transcribe-3-1';
-function load({ region = '', models = [SMALL], answer = {}, status = 200 } = {}) {
+function load({ models = [SMALL], answer = {}, status = 200 } = {}) {
     const calls = [];
-    const store = { unisono_provider_settings: JSON.stringify({ mistral: { region } }) };
+    const store = { unisono_provider_settings: '{}' };
     const reply = (code, data) => ({ status: code, statusText: '', text: async () => JSON.stringify(data) });
     class XHR {
         constructor() { this.upload = {}; }
@@ -31,6 +32,7 @@ function load({ region = '', models = [SMALL], answer = {}, status = 200 } = {})
         fetch: async url => { calls.push({ url }); return reply(200, { data: models.map(id => ({ id, aliases: [] })) }); }
     });
     win.Unisono = ctx.Unisono = { speakerLetter: i => String.fromCharCode(65 + i) };
+    win.Unisono.mistralRegion = region;
     for (const f of ['common.js', 'mistral.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/apis', f), 'utf8'), ctx);
     const run = (opts = {}) => win.Unisono.apis.mistral.transcribe(new File(['x'], 'a.wav'), { key: 'k', model: SMALL, language: 'de', diarize: true, vocabulary: [], onStage() {}, onUpload() {}, ...opts });
     return { S: win.Unisono, calls, run };
@@ -71,8 +73,9 @@ function load({ region = '', models = [SMALL], answer = {}, status = 200 } = {})
     });
 
     await test('Global only when chosen', async () => {
-        const { calls, run } = load({ region: 'global' });
-        await run();
+        const { calls, run } = load();
+        await run({ model: SMALL + '@global' });
+        assert.equal(calls.at(-1).body.get('model'), SMALL);
         assert.deepEqual(calls.map(c => c.url), ['https://api.mistral.ai/v1/audio/transcriptions']);
     });
 
@@ -97,6 +100,26 @@ function load({ region = '', models = [SMALL], answer = {}, status = 200 } = {})
         assert.equal(result.ok, true);
         assert.match(result.message, /voxtral-mini-transcribe-3-1/);
         assert.equal(check({ data: [] }).ok, false);
+    });
+
+    await test('an account set to Global keeps that through its models; any other stays in the EU', () => {
+        const run = value => {
+            const store = {
+                unisono_provider_settings: JSON.stringify({ mistral: { region: value }, soniox: { region: 'eu' } }),
+                unisono_config: JSON.stringify({ provider: 'mistral', 'model-select': SMALL }),
+                unisono_dictation: JSON.stringify({ engine: 'gladia', model: 'solaria-3', llmProvider: 'mistral', llmModel: 'mistral-5-nano', liveModel: 'voxtral-mini-transcribe-realtime-3-1' })
+            };
+            const storage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+            region.migrate(storage); region.migrate(storage);
+            return Object.fromEntries(Object.entries(store).map(([k, v]) => [k, JSON.parse(v)]));
+        };
+        const global = run('global');
+        assert.deepEqual(global.unisono_provider_settings, { mistral: {}, soniox: { region: 'eu' } });
+        assert.equal(global.unisono_config['model-select'], SMALL + '@global');
+        assert.equal(global.unisono_dictation.model, 'solaria-3');
+        assert.equal(global.unisono_dictation.llmModel, 'mistral-5-nano@global');
+        assert.equal(global.unisono_dictation.liveModel, 'voxtral-mini-transcribe-realtime-3-1@global');
+        assert.equal(run('').unisono_dictation.llmModel, 'mistral-5-nano');
     });
 
     if (failed) { console.log(failed + ' FEHLER'); process.exit(1); }

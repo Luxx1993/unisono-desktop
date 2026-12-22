@@ -66,7 +66,7 @@ window.Unisono = window.Unisono || {};
         // The provider's color for the dot and the progress line (DESIGN.md: one line per provider).
         $('progress-panel').dataset.provider = provider;
         $('progress-file').textContent = file.name;
-        const modelName = api.models.find(m => m.id === model)?.name.split(' (')[0] || model;
+        const modelName = api.models.find(m => m.id === model)?.name.replace(/ \((?!EU\)|Global\))[^)]*\)/g, '') || model;
         $('progress-meta').textContent = [api.label, modelName, `${mb(file.size)} MB`, duration ? S.format.clock(duration) : null].filter(Boolean).join(' · ');
         $('progress-cancel').disabled = false;
 

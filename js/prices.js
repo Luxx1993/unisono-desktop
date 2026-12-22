@@ -11,6 +11,7 @@
  * In the browser it is available as Unisono.prices.
  */
 (function (root) {
+    const region = typeof module !== 'undefined' && module.exports ? require('./apis/mistral-region.js') : root.Unisono.mistralRegion;
     const p = (eur, approx) => ({ eur, approx: !!approx });
 
     // File transcription, keyed "engine id|model id" (lower case). Engine ids are the app's own.
@@ -239,7 +240,7 @@
         'xai|grok-build-0.1': c(0.8917, 1.7833)
     };
 
-    const key = (engine, model) => engine + '|' + String(model || '').trim().toLowerCase();
+    const key = (engine, model) => engine + '|' + String(region.plain(model) || '').trim().toLowerCase();
     const price = (engine, model, live) => (live ? REALTIME : BATCH)[key(engine, model)] || null;
 
     const chatPrice = (provider, model) => CHAT[key(provider, model)] || null;
@@ -271,23 +272,22 @@
     const withSurcharge = (engine, text) => text && SURCHARGES[engine] ? text + ' ' + SURCHARGES[engine] : text;
 
     // Mistral bills its EU endpoint at 1.1 times the list price. Its pages name tokens, not audio minutes, so the
-    // figure is shown as an estimate. Live transcription does not use that endpoint.
-    const EU_FACTORS = { mistral: 1.1 };
-    const usesEu = engine => engine === 'mistral' && !!root?.Unisono?.apis?.mistral?.usesEu();
+    // figure is shown as an estimate. The region is part of the model's id (mistral-region.js).
+    const EU_FACTOR = 1.1;
+    const atEu = (engine, model) => engine === 'mistral' && !region.isGlobal(model);
 
     // The model's name with its price behind it, for the model selects.
-    function label(engine, model, name, live, eu = usesEu(engine)) {
+    function label(engine, model, name, live) {
         const list = price(engine, model, live);
-        const factor = !live && eu ? EU_FACTORS[engine] : null;
-        const text = list && factor
-            ? `${format({ eur: list.eur * factor, approx: true })} (EU, +10 % geschätzt)`
-            : withSurcharge(engine, format(list));
+        const text = withSurcharge(engine, format(list && atEu(engine, model) ? { eur: list.eur * EU_FACTOR, approx: true } : list));
         return text ? name + ' · ' + text : name;
     }
 
     // The text model's name (its id unless one is given) with its price behind it, for the model selects of the text AI.
     function chatLabel(provider, model, name = model) {
-        const text = withSurcharge(provider, formatChat(chatPrice(provider, model)));
+        const list = chatPrice(provider, model);
+        const text = withSurcharge(provider, formatChat(list && atEu(provider, model)
+            ? { eurIn: list.eurIn * EU_FACTOR, eurOut: list.eurOut * EU_FACTOR, approx: true } : list));
         return text ? name + ' · ' + text : name;
     }
 
