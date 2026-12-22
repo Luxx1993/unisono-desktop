@@ -78,9 +78,9 @@ window.Unisono = window.Unisono || {};
     // Mistral's reasoning models (5 Nano, 5 Flash, Large 4) answer with a list: thinking first, then the text.
     const answerText = content => Array.isArray(content)
         ? content.filter(c => c.type === 'text').map(c => c.text).join('') : content || '';
-    // base: the address, or a function for one that depends on a setting (region, own server).
+    // base: the address, or a function for one that depends on a setting (region, own server) or on the model.
     const bearer = key => key ? { Authorization: 'Bearer ' + key } : {};
-    function compat(id, { label, description, base, keyUrl, host, keyPage, note, models = [], defaultModel, extraBody, plainBody, headers = {}, auth = bearer, ...extra }) {
+    function compat(id, { label, description, base, keyUrl, host, keyPage, note, models = [], defaultModel, extraBody, plainBody, wireModel = m => m, explain, headers = {}, auth = bearer, ...extra }) {
         const baseUrl = typeof base === 'function' ? base : () => base;
         llms[id] = {
             label, description, keyUrl,
@@ -93,8 +93,8 @@ window.Unisono = window.Unisono || {};
             headers,
             ...extra,
             chat: async ({ key, model, system, user }) => {
-                const base = { model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
-                const post = body => S.http.fetchJson(baseUrl() + 'chat/completions', {
+                const base = { model: wireModel(model), messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
+                const post = body => S.http.fetchJson(baseUrl(model) + 'chat/completions', {
                     method: 'POST',
                     headers: { ...auth(key), 'Content-Type': 'application/json', ...headers },
                     body: JSON.stringify(body)
@@ -107,6 +107,8 @@ window.Unisono = window.Unisono || {};
                     if (/does not have access to this LLM Gateway model/i.test(err.message)) {
                         throw new Error('AssemblyAI: Die Text-Modelle (LLM Gateway) gibt es nur mit bezahltem Konto. Zum Aufräumen einen anderen Anbieter wählen oder das AssemblyAI-Konto aufladen.');
                     }
+                    const known = explain?.(model, err.message);
+                    if (known) throw known;
                     // A provider that refuses an optional extra as an invalid body gets the plain request.
                     if (!plainBody || !/HTTP 400.*invalid request body/i.test(err.message)) throw err;
                     data = await post({ ...base, ...plainBody(model) });
@@ -137,18 +139,20 @@ window.Unisono = window.Unisono || {};
         keyPage: '„Get API key“ öffnen.',
         models: ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-hydrogen']
     });
+    const MISTRAL_TEXT = S.mistralRegion.both([
+        { id: 'mistral-small-2603', name: 'Mistral Small 4' }, { id: 'mistral-5-flash', name: 'Mistral 5 Flash (Preview)' },
+        { id: 'mistral-5-nano', name: 'Mistral 5 Nano (Preview)' }, { id: 'mistral-large-4', name: 'Mistral Large 4' },
+        { id: 'ministral-8b-2512', name: 'Ministral 3 8B' }]);
     compat('mistral', {
         label: 'Mistral AI', description: 'Europäischer Anbieter (Frankreich).',
-        base: 'https://api.mistral.ai/v1/', keyUrl: 'https://console.mistral.ai/api-keys', host: 'console.mistral.ai',
+        base: model => `https://${S.mistralRegion.host(model)}/v1/`, wireModel: S.mistralRegion.plain, explain: S.mistralRegion.notInEu, keyUrl: 'https://console.mistral.ai/api-keys', host: 'console.mistral.ai',
         keyPage: '„API Keys“ öffnen.',
         // From Mistral's model overview (2026-12-22; Mistral 5 is in public preview). Only these are offered: the live catalog lists dozens of ids
         // (code, OCR, aliases, retired versions). Any other model can still be typed in.
         // mistral-medium-3-5 and mistral-large-2512 are deprecated since 2026-10-31.
-        models: ['mistral-small-2603', 'mistral-5-flash', 'mistral-5-nano', 'mistral-large-4', 'ministral-8b-2512'], live: false,
-        names: {
-            'mistral-small-2603': 'Mistral Small 4', 'mistral-5-flash': 'Mistral 5 Flash (Preview)', 'mistral-5-nano': 'Mistral 5 Nano (Preview)',
-            'mistral-large-4': 'Mistral Large 4', 'ministral-8b-2512': 'Ministral 3 8B'
-        }
+        // Each is there for the EU and for the global endpoint (mistral-region.js).
+        models: MISTRAL_TEXT.map(m => m.id), live: false,
+        names: Object.fromEntries(MISTRAL_TEXT.map(m => [m.id, m.name]))
     });
     // AssemblyAI's LLM Gateway: OpenAI-compatible, same key as the speech engine (raw, as its docs show), same
     // region as chosen there. Claude runs via AWS Bedrock at Anthropic's list price, +10 % for staying in the

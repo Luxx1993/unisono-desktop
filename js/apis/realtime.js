@@ -16,6 +16,7 @@
  * The pure parts (resampling, PCM conversion, joining the text) are exported for Node tests.
  */
 (function (root) {
+    const region = typeof module !== 'undefined' && module.exports ? require('./mistral-region.js') : root.Unisono.mistralRegion;
     const RATE = 16000;
 
     // ---- Pure helpers ---------------------------------------------------------------------------
@@ -93,7 +94,7 @@
 
     // Mistral: message formats as documented on docs.mistral.ai (Realtime transcription, read on 2026-12-22). All settings
     // go in one session.update before the first audio chunk; afterwards the session refuses changes.
-    const mistralUrl = model => `wss://api.mistral.ai/v1/audio/transcriptions/realtime?model=${encodeURIComponent(model)}`;
+    const mistralUrl = model => `wss://${region.host(model)}/v1/audio/transcriptions/realtime?model=${encodeURIComponent(region.plain(model))}`;
     function mistralSessionUpdate({ language, vocabulary = [], delayMs = null } = {}) {
         const session = { audio_format: { encoding: 'pcm_s16le', sample_rate: RATE } };
         if (delayMs) session.target_streaming_delay_ms = delayMs;
@@ -345,11 +346,11 @@
             }
         },
         mistral: {
-            models: [
+            models: region.both([
                 // 2602 ist seit 31.10.2026 abgekündigt (aus am 30.04.2027).
                 { id: 'voxtral-mini-transcribe-realtime-3-1', name: 'Voxtral Mini Transcribe Realtime 3.1 (Preview)' },
                 { id: 'voxtral-mini-transcribe-realtime-3', name: 'Voxtral Mini Transcribe Realtime 3' }
-            ],
+            ]),
             // No fixed number of terms, and phrases are fine (as for files).
             vocabularySupport: {},
             open({ key, model, language, vocabulary, onText, onError }) {
@@ -359,13 +360,15 @@
                     // A browser cannot send an Authorization header on a WebSocket, so a short-lived token (rt_…, bound to the
                     // model, valid about 15 minutes) is fetched with the key and passed as subprotocol.
                     async open() {
-                        const res = await fetch('https://api.mistral.ai/v1/client/sessions', {
+                        const res = await fetch(`https://${region.host(model)}/v1/client/sessions`, {
                             method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ purpose: 'realtime', model })
+                            body: JSON.stringify({ purpose: 'realtime', model: region.plain(model) })
                         });
                         const data = await res.json().catch(() => ({}));
                         const token = data?.client_secret?.value;
                         if (!res.ok || !token) {
+                            const known = region.notInEu(model, JSON.stringify(data));
+                            if (known) throw known;
                             throw new Error(`Mistral: Live-Zugang abgelehnt (HTTP ${res.status}${data?.detail || data?.message ? ' – ' + (typeof (data.detail || data.message) === 'string' ? (data.detail || data.message) : JSON.stringify(data.detail || data.message)) : ''}).`);
                         }
                         return connect(mistralUrl(model), ['realtime', token]);
