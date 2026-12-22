@@ -273,7 +273,7 @@ Unter **Einstellungen → Zusätzliche Module** lässt sich die **Meeting-Aufnah
 | ElevenLabs (Scribe) | `scribe_v2`, `scribe_v1` | Synchroner Upload an `/v1/speech-to-text` |
 | AssemblyAI | `universal-3-5-pro`, `universal-2` | Upload → `/v2/transcript` → Polling |
 | AssemblyAI (Sync-Modell) | `universal-3-5-pro-sync` | Eine Anfrage an `/v1/transcribe`, bis 20 Minuten und 256 MB, ohne Sprecher; derselbe Key und dieselbe Region wie AssemblyAI |
-| Mistral (Voxtral) | `voxtral-small-transcribe-3-1` (Preview, Standard), `voxtral-mini-transcribe-3-1` (Preview, schneller), `voxtral-mini-transcribe-3`, `voxtral-small-transcribe-3` | Synchroner Upload an `/v1/audio/transcriptions` mit fester Sprache (oder „Automatisch erkennen“), Sprechertrennung und Segment-Zeitstempeln |
+| Mistral (Voxtral) | `voxtral-small-transcribe-3-1` (Preview, Standard), `voxtral-mini-transcribe-3-1` (Preview, schneller) | Synchroner Upload an `/v1/audio/transcriptions` mit fester Sprache (oder „Automatisch erkennen“), Sprechertrennung und Segment-Zeitstempeln |
 
 Live mitschreiben geht mit ElevenLabs, Deepgram, Mistral und Gladia, siehe „Live mitschreiben (Echtzeit)“. Sprechererkennung (Diarization) ist bei diesen Anbietern aktivierbar; OpenAI bietet nach dem Aus von `gpt-4o-transcribe-diarize` keine mehr an. Die übrigen Engines liefern Text ohne Sprecher; der Haken ist bei ihnen gesperrt.
 
@@ -363,8 +363,6 @@ Quelle: die Preisseiten der Anbieter, abgerufen am 21.10.2026, aktualisiert am 1
 | OpenAI | gpt-transcribe | 0,2407 |
 | Mistral | voxtral-small-transcribe-3-1 (Preview) | 0,214 |
 | Mistral | voxtral-mini-transcribe-3-1 (Preview) | 0,1872 |
-| Mistral | voxtral-mini-transcribe-3 | 0,1872 |
-| Mistral | voxtral-small-transcribe-3 | 0,214 |
 | ElevenLabs | scribe_v2 | 0,1783 |
 | ElevenLabs | scribe_v3 | 0,1783 |
 | Deepgram | nova-3 | 0,23 |

@@ -48,8 +48,6 @@
         'openai|gpt-transcribe': p(0.2407),
         'mistral|voxtral-small-transcribe-3-1': p(0.214),
         'mistral|voxtral-mini-transcribe-3-1': p(0.1872),
-        'mistral|voxtral-mini-transcribe-3': p(0.1872),
-        'mistral|voxtral-small-transcribe-3': p(0.214),
         'elevenlabs|scribe_v2': p(0.1783),
         'elevenlabs|scribe_v3': p(0.1783),
         'deepgram|nova-3': p(0.23),

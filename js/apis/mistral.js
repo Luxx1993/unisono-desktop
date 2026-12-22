@@ -16,12 +16,10 @@ window.Unisono = window.Unisono || {};
     const bearer = key => ({ 'Authorization': 'Bearer ' + key });
 
     // Voxtral 3.1 (Dezember 2026, Public Preview): Small ist der Standard und am genauesten, Mini schneller.
-    // Die API nimmt die 3er-Namen ohne „-0“. Ein gespeichertes, nicht mehr geführtes Modell landet beim ersten der Liste.
+    // Voxtral 3 wird nicht mehr angeboten; wer es gewählt hatte, landet beim ersten Modell der Liste.
     const MODELS = [
         { id: 'voxtral-small-transcribe-3-1', name: 'Voxtral Small Transcribe 3.1 (Preview, genauestes Modell)' },
-        { id: 'voxtral-mini-transcribe-3-1', name: 'Voxtral Mini Transcribe 3.1 (Preview, schneller)' },
-        { id: 'voxtral-mini-transcribe-3', name: 'Voxtral Mini Transcribe 3' },
-        { id: 'voxtral-small-transcribe-3', name: 'Voxtral Small Transcribe 3' }
+        { id: 'voxtral-mini-transcribe-3-1', name: 'Voxtral Mini Transcribe 3.1 (Preview, schneller)' }
     ];
 
     // Every id and alias in the answer of GET /v1/models; null when the answer is not a list.
