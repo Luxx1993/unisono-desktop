@@ -46,6 +46,8 @@
         'gladia|solaria-3': p(0.16),
         'gladia|solaria-1': p(0.27),
         'openai|gpt-transcribe': p(0.2407),
+        'mistral|voxtral-small-transcribe-3-1': p(0.214),
+        'mistral|voxtral-mini-transcribe-3-1': p(0.1872),
         'mistral|voxtral-mini-transcribe-3': p(0.1872),
         'mistral|voxtral-small-transcribe-3': p(0.214),
         'elevenlabs|scribe_v2': p(0.1783),
@@ -267,9 +269,18 @@
     const SURCHARGES = { openrouter: '+5,5 %' };
     const withSurcharge = (engine, text) => text && SURCHARGES[engine] ? text + ' ' + SURCHARGES[engine] : text;
 
+    // Mistral bills its EU endpoint at 1.1 times the list price. Its pages name tokens, not audio minutes, so the
+    // figure is shown as an estimate. Live transcription does not use that endpoint.
+    const EU_FACTORS = { mistral: 1.1 };
+    const usesEu = engine => engine === 'mistral' && !!root?.Unisono?.apis?.mistral?.usesEu();
+
     // The model's name with its price behind it, for the model selects.
-    function label(engine, model, name, live) {
-        const text = withSurcharge(engine, format(price(engine, model, live)));
+    function label(engine, model, name, live, eu = usesEu(engine)) {
+        const list = price(engine, model, live);
+        const factor = !live && eu ? EU_FACTORS[engine] : null;
+        const text = list && factor
+            ? `${format({ eur: list.eur * factor, approx: true })} (EU, +10 % geschätzt)`
+            : withSurcharge(engine, format(list));
         return text ? name + ' · ' + text : name;
     }
 

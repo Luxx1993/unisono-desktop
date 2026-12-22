@@ -137,9 +137,10 @@ window.Unisono = window.Unisono || {};
         label: 'Mistral AI', description: 'Europäischer Anbieter (Frankreich).',
         base: 'https://api.mistral.ai/v1/', keyUrl: 'https://console.mistral.ai/api-keys', host: 'console.mistral.ai',
         keyPage: '„API Keys“ öffnen.',
-        // From Mistral's model overview (2026-11-06); the live list follows once a key is there.
+        // From Mistral's model overview (2026-11-06). Only these are offered: the live catalog lists dozens of ids
+        // (code, OCR, aliases, retired versions). Any other model can still be typed in.
         // mistral-medium-3-5 and mistral-large-2512 are deprecated since 2026-10-31.
-        models: ['mistral-small-2603', 'mistral-large-4', 'ministral-8b-2512'], defaultModel: ''
+        models: ['mistral-small-2603', 'mistral-large-4', 'ministral-8b-2512'], live: false
     });
     // AssemblyAI's LLM Gateway: OpenAI-compatible, same key as the speech engine (raw, as its docs show), same
     // region as chosen there. Claude runs via AWS Bedrock at Anthropic's list price, +10 % for staying in the

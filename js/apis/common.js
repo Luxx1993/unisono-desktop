@@ -12,7 +12,8 @@
  *            onUpload(fraction 0…1) while the file is being sent }
  *
  * UI metadata: description, icon (Material Symbols name), keyUrl (where to create a key),
- * test(key) → { url, headers } for a cheap GET that proves the key works,
+ * test(key) → { url, headers, check? } for a cheap GET that proves the key works; check(answer) may return
+ *   { ok, message } to say more than "key valid" (e.g. a model missing in the chosen region),
  * autoLanguageOnly (the provider ignores the language setting).
  *
  * Optional: vocabularySupport(model) → { maxTerms, maxChars, maxWords, note } or null,
@@ -37,11 +38,13 @@ window.Unisono = window.Unisono || {};
         if (status < 200 || status >= 300) {
             // AssemblyAI's LLM Gateway lists the refused fields under metadata.errors.
             const fields = Array.isArray(data?.metadata?.errors) && data.metadata.errors.length ? ': ' + data.metadata.errors.join('; ') : '';
-            const msg = (data?.error?.message || (data?.message ? data.message + fields : null) || data?.err_msg)
+            const asText = m => m && typeof m === 'object' ? JSON.stringify(m) : m;
+            const msg = (asText(data?.error?.message) || (data?.message ? asText(data.message) + fields : null) || data?.err_msg)
                 || (typeof data?.error === 'string' ? data.error : null)
                 || data?.detail?.message || (typeof data?.detail === 'string' ? data.detail : null)
                 || text || statusText;
-            throw new Error(`${label}: HTTP ${status} – ${msg}`);
+            // status and data let a provider module explain its own errors (mistral.js).
+            throw Object.assign(new Error(`${label}: HTTP ${status} – ${msg}`), { status, data });
         }
         return data;
     }

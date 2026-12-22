@@ -228,7 +228,7 @@ Unter **Fachbegriffe** pflegst du eine Liste mit Namen, Firmen, Fachwörtern und
 | Gladia | `custom_vocabulary_config` | – |
 | ElevenLabs | `keyterms` (Scribe v2 und v3) | max. 100 Begriffe à 50 Zeichen, 20 % Aufpreis |
 | AssemblyAI | `keyterms_prompt` (Universal-3.5 Pro), `word_boost` (Universal-2) | max. 1.000 Begriffe à 6 Wörter |
-| Mistral | `context_bias` | max. 100 Begriffe (für Deutsch laut Mistral noch experimentell) |
+| Mistral | `context_bias` (ein Feld pro Begriff, auch mehrere Wörter) | keine feste Zahl; die Begriffe teilen sich das Kontextfenster (65.536 Token) mit dem Audio |
 
 Unter „Transkribieren“ steht, wie viele Begriffe bei der gewählten Engine ankommen und welche wegen der Grenzen übersprungen werden. Dieselbe Seite enthält die **Ersetzungen** für das Diktat (siehe „Diktat“).
 
@@ -273,7 +273,7 @@ Unter **Einstellungen → Zusätzliche Module** lässt sich die **Meeting-Aufnah
 | ElevenLabs (Scribe) | `scribe_v2`, `scribe_v1` | Synchroner Upload an `/v1/speech-to-text` |
 | AssemblyAI | `universal-3-5-pro`, `universal-2` | Upload → `/v2/transcript` → Polling |
 | AssemblyAI (Sync-Modell) | `universal-3-5-pro-sync` | Eine Anfrage an `/v1/transcribe`, bis 20 Minuten und 256 MB, ohne Sprecher; derselbe Key und dieselbe Region wie AssemblyAI |
-| Mistral (Voxtral) | `voxtral-mini-transcribe-3`, `voxtral-small-transcribe-3` | Synchroner Upload an `/v1/audio/transcriptions` mit Sprechertrennung und Segment-Zeitstempeln (Sprache wird automatisch erkannt) |
+| Mistral (Voxtral) | `voxtral-small-transcribe-3-1` (Preview, Standard), `voxtral-mini-transcribe-3-1` (Preview, schneller), `voxtral-mini-transcribe-3`, `voxtral-small-transcribe-3` | Synchroner Upload an `/v1/audio/transcriptions` mit fester Sprache (oder „Automatisch erkennen“), Sprechertrennung und Segment-Zeitstempeln |
 
 Live mitschreiben geht mit ElevenLabs, Deepgram, Mistral und Gladia, siehe „Live mitschreiben (Echtzeit)“. Sprechererkennung (Diarization) ist bei diesen Anbietern aktivierbar; OpenAI bietet nach dem Aus von `gpt-4o-transcribe-diarize` keine mehr an. Die übrigen Engines liefern Text ohne Sprecher; der Haken ist bei ihnen gesperrt.
 
@@ -286,6 +286,7 @@ Manche Anbieter brauchen in ihrer Zeile unter „API-Keys“ mehr als einen Key.
 | AssemblyAI | Region Standard oder EU (Dublin) | Gilt auch für das Sync-Modell. Derselbe Key. |
 | Soniox | Region Standard oder EU | Der Key muss aus einem EU-Projekt der Soniox-Konsole stammen. |
 | Deepgram | Region Standard oder EU | Derselbe Key. |
+| Mistral | Region EU (Standard, `api.eu.mistral.ai`) oder Global (`api.mistral.ai`) | Gilt für Dateien und Diktate. Vor dem Senden fragt Unisono am EU-Endpunkt nach, ob es das Modell dort gibt; wenn nicht, kommt eine Meldung und nichts wird gesendet. Unisono wechselt nie von selbst auf Global. EU kostet laut Mistral 10 % mehr; der Preis neben dem Modell ist deshalb eine Schätzung. Live mitschreiben und das Aufräumen mit Mistral laufen immer über den globalen Endpunkt. |
 | OpenRouter | Region Standard oder EU | Nur für Firmenkonten (Enterprise); gilt für Spracherkennung und Aufräumen. |
 | Microsoft Azure | Endpunkt der eigenen Speech-Ressource | MAI-Transcribe 2 (mit Stil „clean“) und 1.5. MAI läuft nur in East US, West US, West US 2, North Europe, Southeast Asia und Central India; North Europe hält die Daten in der EU. |
 | Ollama | Adresse, z. B. `http://localhost:11434/v1/` | Ohne Key. Ollama muss Anfragen von dieser Seite erlauben (Umgebungsvariable `OLLAMA_ORIGINS`). |
@@ -310,7 +311,7 @@ Vor dem Upload prüft Unisono Dateigröße und Länge gegen die Grenzen des gew�
 | Gladia | 1.000 MB | 2:15 h (Enterprise: 4:15 h) |
 | ElevenLabs | 3 GB | 10 h |
 | AssemblyAI | 2,2 GB | 10 h |
-| Mistral | keine Vorabprüfung | keine Vorabprüfung |
+| Mistral | 2 GB | keine Vorabprüfung (Kontextfenster, siehe „Fachbegriffe“) |
 | Microsoft Azure | 300 MB | 2 h |
 
 Besprechungen von 1–2 Stunden (typisch 40–60 MB) passen bei allen Anbietern.
@@ -360,6 +361,8 @@ Quelle: die Preisseiten der Anbieter, abgerufen am 21.10.2026, aktualisiert am 1
 | Gladia | solaria-3 | 0,16 |
 | Gladia | solaria-1 | 0,27 |
 | OpenAI | gpt-transcribe | 0,2407 |
+| Mistral | voxtral-small-transcribe-3-1 (Preview) | 0,214 |
+| Mistral | voxtral-mini-transcribe-3-1 (Preview) | 0,1872 |
 | Mistral | voxtral-mini-transcribe-3 | 0,1872 |
 | Mistral | voxtral-small-transcribe-3 | 0,214 |
 | ElevenLabs | scribe_v2 | 0,1783 |
@@ -675,7 +678,7 @@ js/key-sync.js          API-Keys verschlüsselt im Konto: Sync-Passwort, Schlüs
 js/backup.js            „Sicherung aller Daten“ als JSON
 js/vendor/              supabase-js 2.119.2 (MIT), fest im Repository, weil es keinen Build-Schritt gibt
 supabase/migrations/    SQL der Tabellen mit Row Level Security
-tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, prices, sync-core, key-vault-core und i18n (jeder deutsche Text der Oberfläche hat eine Übersetzung); `bash tests/supabase/run.sh` für die Migrationen
+tests/                  `node tests/<name>.test.js` für dictation-core, archive-core, protocol-core, realtime, mistral, prices, sync-core, key-vault-core und i18n (jeder deutsche Text der Oberfläche hat eine Übersetzung); `bash tests/supabase/run.sh` für die Migrationen
 js/appearance.js        Hell, Dunkel oder wie System, wird vor dem ersten Zeichnen gesetzt
 js/i18n.js              Sprache der Oberfläche: wählt die Sprache, lädt die Übersetzungen und übersetzt die Seite (der deutsche Text ist der Schlüssel)
 js/i18n/                Übersetzungen je Bereich, Zeilen [Deutsch, Englisch, Französisch, Spanisch, Italienisch]

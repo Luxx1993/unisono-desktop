@@ -47,5 +47,11 @@ test('a router adds its surcharge behind the price', () => {
     assert.equal(prices.chatLabel('groq', 'openai/gpt-oss-120b'), 'openai/gpt-oss-120b · 0,1337 / 0,535 €/M');
 });
 
+test('Mistral shows the EU surcharge as an estimate, the global region the list price', () => {
+    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1', 'Small', false, true), 'Small · ca. 0,2354 €/h (EU, +10 % geschätzt)');
+    assert.equal(prices.label('mistral', 'voxtral-small-transcribe-3-1', 'Small', false, false), 'Small · 0,214 €/h');
+    assert.equal(prices.label('mistral', 'voxtral-mini-transcribe-realtime-3', 'Live', true, true), 'Live · 0,428 €/h');
+});
+
 if (failed) { console.log(failed + ' FEHLER'); process.exit(1); }
 console.log('Alles gut');
