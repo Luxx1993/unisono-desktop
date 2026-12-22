@@ -189,9 +189,10 @@ window.Unisono = window.Unisono || {};
     const TAG_LABELS = { stt: 'Transkription', llm: 'Umformulierung', realtime: 'Echtzeit', eu: 'EU' };
     // Providers that can transcribe live (from the Android app's catalog); Unisono itself records whole takes.
     const REALTIME_IDS = new Set(['openai', 'gemini', 'soniox', 'elevenlabs', 'deepgram', 'assembly', 'xai', 'mistral', 'gladia']);
-    // Providers that keep the data in the EU by default, by their own documentation (Mistral, Scaleway, OVHcloud).
+    // Providers that keep the data in the EU by default, by their own documentation (Scaleway, OVHcloud). Mistral
+    // promises that only for its EU endpoint, which is the default region here (js/apis/mistral.js).
     // Gladia is French, but its documentation promises EU processing only for live transcription.
-    const EU_IDS = new Set(['mistral', 'scaleway', 'ovhcloud']);
+    const EU_IDS = new Set(['scaleway', 'ovhcloud']);
     // Providers with an EU region to choose (in the key row; Azure through the region of the resource).
     const hasEuRegion = id => id === 'azure' || (keyMeta(id)?.settings || []).some(f => f.field === 'region');
     let keyFilter = 'all';
@@ -216,7 +217,7 @@ window.Unisono = window.Unisono || {};
         const note = $('key-filter-note');
         note.textContent = keyFilter === 'realtime'
             ? 'Diese Anbieter können live mitschreiben. In Unisono geht das im Diktat bisher mit ElevenLabs, Deepgram, Mistral und Gladia („Live mitschreiben“ in den Einstellungen der Seite Diktat).'
-            : keyFilter === 'eu' ? 'Mistral, Scaleway und OVHcloud verarbeiten die Daten laut ihrer Doku in der EU. Bei den Anbietern mit „EU-Region“ lässt sich die EU-Adresse in der Zeile einstellen (bei Azure über die Region der Ressource).' : '';
+            : keyFilter === 'eu' ? 'Scaleway und OVHcloud verarbeiten die Daten laut ihrer Doku in der EU. Bei den Anbietern mit „EU-Region“ lässt sich die EU-Adresse in der Zeile einstellen (bei Azure über die Region der Ressource); bei Mistral ist sie voreingestellt.' : '';
         note.classList.toggle('hidden', !note.textContent);
         $('key-filter-count').textContent = `${shown} Anbieter`;
     }
@@ -352,8 +353,10 @@ window.Unisono = window.Unisono || {};
     // A cheap GET that proves the key works – and that the provider accepts browser requests.
     async function testKey(meta, key) {
         try {
-            const { url, headers } = meta.test(key);
+            const { url, headers, check } = meta.test(key);
             const res = await fetch(url, { headers });
+            const more = res.ok && check ? check(await res.json().catch(() => null)) : null;
+            if (more) return more;
             if (res.ok) return { ok: true, message: 'Key gültig – Anfragen direkt aus dem Browser funktionieren.' };
             if (res.status === 401 || res.status === 403) return { ok: false, message: `Key ungültig oder ohne Berechtigung (HTTP ${res.status}).` };
             return { ok: false, message: `Der Anbieter antwortet mit HTTP ${res.status}. Bitte später erneut prüfen.` };

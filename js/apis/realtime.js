@@ -91,12 +91,17 @@
         return `wss://api.elevenlabs.io/v1/speech-to-text/realtime?${p}`;
     }
 
-    // Mistral: message formats as the official SDK sends them (mistralai/client-python, extra/realtime).
+    // Mistral: message formats as documented on docs.mistral.ai (Realtime transcription, read on 2026-12-22). All settings
+    // go in one session.update before the first audio chunk; afterwards the session refuses changes.
     const mistralUrl = model => `wss://api.mistral.ai/v1/audio/transcriptions/realtime?model=${encodeURIComponent(model)}`;
-    const mistralSessionUpdate = (delayMs = null) => ({
-        type: 'session.update',
-        session: { audio_format: { encoding: 'pcm_s16le', sample_rate: RATE }, ...(delayMs ? { target_streaming_delay_ms: delayMs } : {}) }
-    });
+    function mistralSessionUpdate({ language, vocabulary = [], delayMs = null } = {}) {
+        const session = { audio_format: { encoding: 'pcm_s16le', sample_rate: RATE } };
+        if (delayMs) session.target_streaming_delay_ms = delayMs;
+        if (language && language !== 'auto') session.language = language.split('-')[0];
+        const terms = vocabulary.filter(Boolean);
+        if (terms.length) session.context_bias = terms;
+        return { type: 'session.update', session };
+    }
     const mistralAudio = pcm => ({ type: 'input_audio.append', audio: base64(pcm) });
 
     // Gladia: POST /v2/live in the EU region (Gladia's default; it is set explicitly so it stays that way). The answer
@@ -342,9 +347,12 @@
         mistral: {
             models: [
                 // 2602 ist seit 31.10.2026 abgekündigt (aus am 30.04.2027).
+                { id: 'voxtral-mini-transcribe-realtime-3-1', name: 'Voxtral Mini Transcribe Realtime 3.1 (Preview)' },
                 { id: 'voxtral-mini-transcribe-realtime-3', name: 'Voxtral Mini Transcribe Realtime 3' }
             ],
-            open({ key, model, onText, onError }) {
+            // No fixed number of terms, and phrases are fine (as for files).
+            vocabularySupport: {},
+            open({ key, model, language, vocabulary, onText, onError }) {
                 let acc = '';
                 return socketSession({
                     label: 'Mistral', onText, onError, finishTimeoutMs: 5000,
@@ -364,8 +372,8 @@
                     },
                     onMessage(msg, s) {
                         switch (msg.type) {
-                            // The format goes first; audio captured meanwhile is replayed after it.
-                            case 'session.created': s.send(mistralSessionUpdate()); s.markReady(); break;
+                            // The settings go first; audio captured meanwhile is replayed after it.
+                            case 'session.created': s.send(mistralSessionUpdate({ language, vocabulary })); s.markReady(); break;
                             case 'transcription.text.delta':
                                 acc += msg.text || '';
                                 s.text.guess(acc);
@@ -385,10 +393,8 @@
                         }
                     },
                     sendAudio: (ws, pcm) => ws.send(JSON.stringify(mistralAudio(pcm))),
-                    finish(ws) {
-                        ws.send(JSON.stringify({ type: 'input_audio.flush' }));
-                        ws.send(JSON.stringify({ type: 'input_audio.end' }));
-                    }
+                    // "end" sends the last pieces and then transcription.done; no separate flush is needed.
+                    finish: ws => ws.send(JSON.stringify({ type: 'input_audio.end' }))
                 });
             }
         },
@@ -449,6 +455,7 @@
         providers,
         supports: id => !!providers[id],
         models: id => providers[id]?.models || [],
+        vocabularySupport: id => providers[id]?.vocabularySupport || { maxTerms: 50, maxChars: 50 },
         start
     };
 })(typeof window !== 'undefined' ? window : null);

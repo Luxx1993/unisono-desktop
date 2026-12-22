@@ -2,7 +2,8 @@
  * AI providers for the text steps (cleaning up a dictation, rewording, summaries).
  *
  * Unisono.llms[id] = { label, description, keyUrl, keyGuide, test(key), models: [id], defaultModel,
- *                      live (true: the provider lists its own models, see loadModels), chat(opts) }
+ *                      live (true: the provider lists its own models, see loadModels), chat(opts),
+ *                      names? { id: text shown instead of the id } }
  * chat({ key, model, system, user }) → the text of the answer.
  *
  * Model ids and base URLs are the ones the Android app uses (read from the providers' own pages);
@@ -137,9 +138,14 @@ window.Unisono = window.Unisono || {};
         label: 'Mistral AI', description: 'Europäischer Anbieter (Frankreich).',
         base: 'https://api.mistral.ai/v1/', keyUrl: 'https://console.mistral.ai/api-keys', host: 'console.mistral.ai',
         keyPage: '„API Keys“ öffnen.',
-        // From Mistral's model overview (2026-11-06); the live list follows once a key is there.
+        // From Mistral's model overview (2026-12-22; Mistral 5 is in public preview). Only these are offered: the live catalog lists dozens of ids
+        // (code, OCR, aliases, retired versions). Any other model can still be typed in.
         // mistral-medium-3-5 and mistral-large-2512 are deprecated since 2026-10-31.
-        models: ['mistral-small-2603', 'mistral-large-4', 'ministral-8b-2512'], defaultModel: ''
+        models: ['mistral-small-2603', 'mistral-5-flash', 'mistral-5-nano', 'mistral-large-4', 'ministral-8b-2512'], live: false,
+        names: {
+            'mistral-small-2603': 'Mistral Small 4', 'mistral-5-flash': 'Mistral 5 Flash (Preview)', 'mistral-5-nano': 'Mistral 5 Nano (Preview)',
+            'mistral-large-4': 'Mistral Large 4', 'ministral-8b-2512': 'Ministral 3 8B'
+        }
     });
     // AssemblyAI's LLM Gateway: OpenAI-compatible, same key as the speech engine (raw, as its docs show), same
     // region as chosen there. Claude runs via AWS Bedrock at Anthropic's list price, +10 % for staying in the
@@ -294,7 +300,7 @@ window.Unisono = window.Unisono || {};
             const list = [...ids];
             // The current model stays while the catalog is loading or out of reach (a model typed in by hand survives that).
             if (keepCurrent && current && !list.includes(current)) list.unshift(current);
-            const options = list.map(id => option(id, S.prices.chatLabel(provider, id)));
+            const options = list.map(id => option(id, S.prices.chatLabel(provider, id, llm.names?.[id])));
             if (!list.length) options.push(option('', loading ? 'Modelle werden geladen …' : 'Modelle nicht abrufbar'));
             options.push(option(CUSTOM, 'Anderes Modell eintragen …'));
             select.replaceChildren(...options);

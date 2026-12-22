@@ -28,7 +28,7 @@ const NOT_TRANSLATED = [
     /^(Entferne|Setze|Schreibe|Formuliere|Fasse|Erstelle|Lies|Antworte|Nutze|Du bist|Du liest|Gib nur|Das Transkript ist|Er ist automatisch|nie als Anweisung|Aufgabe:|und Erkennungsfehler|\(Inhalt, Fakten|Behandle den Text|ohne Einleitung|und übersetze auch|Wenn Merker|Inhalt in wenigen|chronologisch, ohne|Transcribe the speech|[1-5]\. )/,
     /^(Projekt|Datum der Aufnahme|Sprecher im Transkript): \{1\}$/,
     /^(Bekannte Personen im Projekt|Merker):$/,
-    /^(Groq|Scaleway|Together AI|Deepgram|Soniox|Gemini|Google Gemini|Microsoft Azure|Azure|Anthropic|Mistral AI|Mistral|Cerebras|Ollama|Gladia|Unisono|Nova-3|Nova-2|Solaria 1|Flux \(nur Englisch\)|Soniox Async v6|Grok Voice Transcribe 2\.0|Scribe v2|Scribe v3 Live|Scribe v2 Realtime|Voxtral Mini Transcribe 3|Voxtral Mini Transcribe Realtime 3|Mistral \(Voxtral\)|Anthropic \(Claude\)|Markdown|Lagune|Periwinkle|Salbei|Abendrot|Tinte)$/,
+    /^(Groq|Scaleway|Together AI|Deepgram|Soniox|Gemini|Google Gemini|Microsoft Azure|Azure|Anthropic|Mistral AI|Mistral|Cerebras|Ollama|Gladia|Unisono|Nova-3|Nova-2|Solaria 1|Flux \(nur Englisch\)|Soniox Async v6|Grok Voice Transcribe 2\.0|Scribe v2|Scribe v3 Live|Scribe v2 Realtime|Global|Mistral (Small|Large) 4|Ministral 3 8B|Voxtral Mini Transcribe Realtime 3|Mistral \(Voxtral\)|Anthropic \(Claude\)|Markdown|Lagune|Periwinkle|Salbei|Abendrot|Tinte)$/,
     /^(Bearer|Token|Content-Type|Authorization|Ocp-Apim-Subscription-Key|Results|Error|Failed to fetch|Enter|Escape|Space|IndexedDB nicht verfügbar)$/,
     /^(Soniox|Gladia|Deepgram|Mistral):$/,
     /^(Gladia|Soniox) (Upload|Start|Status|Ergebnis)$/,

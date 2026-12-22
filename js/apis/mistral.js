@@ -1,31 +1,87 @@
 /*
  * Mistral Voxtral: one synchronous multipart request to /v1/audio/transcriptions.
  *
- * Voxtral Mini Transcribe 2 and Voxtral 3 return speaker-labelled segments when asked for diarization
- * and segment timestamps. Mistral does not allow a fixed language together with
- * timestamps, so the language is detected automatically here.
+ * Voxtral 3 and 3.1 return speaker-labelled segments when asked for diarization and segment timestamps
+ * (there are no word timestamps; asking for them is an error). Parameters as documented on
+ * https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-files (read on 2026-12-22).
+ *
+ * The region is chosen in the key row, EU unless the user picks Global. A model the EU endpoint does not
+ * offer ends in a message; the request never moves to the global endpoint by itself.
  */
 window.Unisono = window.Unisono || {};
 (function (S) {
-    async function transcribe(file, { key, model, diarize, vocabulary, signal, onStage, onUpload }) {
-        onStage('upload', `Sende Audio an Mistral Voxtral (${model}) …`);
+    const HOSTS = { eu: 'https://api.eu.mistral.ai', global: 'https://api.mistral.ai' };
+    const region = () => S.providerSettings.get('mistral', 'region') === 'global' ? 'global' : 'eu';
+    const base = () => HOSTS[region()] + '/v1';
+    const bearer = key => ({ 'Authorization': 'Bearer ' + key });
+
+    // Voxtral 3.1 (Dezember 2026, Public Preview): Small ist der Standard und am genauesten, Mini schneller.
+    // Voxtral 3 wird nicht mehr angeboten; wer es gewählt hatte, landet beim ersten Modell der Liste.
+    const MODELS = [
+        { id: 'voxtral-small-transcribe-3-1', name: 'Voxtral Small Transcribe 3.1 (Preview, genauestes Modell)' },
+        { id: 'voxtral-mini-transcribe-3-1', name: 'Voxtral Mini Transcribe 3.1 (Preview, schneller)' }
+    ];
+
+    // Every id and alias in the answer of GET /v1/models; null when the answer is not a list.
+    function offered(answer) {
+        if (!Array.isArray(answer?.data)) return null;
+        return new Set(answer.data.flatMap(m => [m.id, ...(m.aliases || [])]));
+    }
+
+    // Mistral's errors in words the user can act on. Anything else keeps the API's own message.
+    function explain(err) {
+        const type = String(err?.data?.type || err?.data?.error?.type || '');
+        if (err?.status === 401 || err?.status === 403) return new Error('Mistral lehnt den API-Key ab: ungültig oder ohne Berechtigung. Bitte unter „API-Keys“ prüfen.');
+        if (err?.status === 402 || err?.status === 429) return new Error('Das Limit bei Mistral ist erreicht (zu viele Anfragen oder Kontingent aufgebraucht). Bitte kurz warten oder den Plan in der Mistral-Konsole prüfen.');
+        if (err?.status === 413) return new Error('Die Datei ist zu groß für Mistral (höchstens 2 GB). Bitte die Datei kürzen, teilen oder als MP3 speichern.');
+        if (type === 'invalid_request_prompt_too_long') return new Error('Die Aufnahme ist zusammen mit den Fachbegriffen zu lang für Mistral. Bitte die Datei teilen oder die Fachbegriffsliste kürzen.');
+        return err;
+    }
+
+    // The EU endpoint offers only some models. Asked once per key and page load, before any audio is sent.
+    const euLists = new Map();
+    async function checkEuModel(key, model, signal) {
+        let models = euLists.get(key);
+        if (!models) {
+            models = offered(await S.http.fetchJson(HOSTS.eu + '/v1/models', { headers: bearer(key), signal }, 'Mistral'));
+            if (models) euLists.set(key, models);
+        }
+        if (models && !models.has(model)) {
+            throw new Error(`Das Modell „${model}“ gibt es am EU-Endpunkt von Mistral nicht. Es wurde nichts gesendet. Bitte ein anderes Modell wählen oder unter „API-Keys“ die Region auf „Global“ stellen.`);
+        }
+    }
+
+    function buildForm(file, { model, language = 'de', diarize, vocabulary }) {
         const form = new FormData();
         form.append('model', model);
         form.append('file', file);
-        form.append('timestamp_granularities', 'segment');
+        if (language && language !== 'auto') form.append('language', language.split('-')[0]);
+        form.append('timestamp_granularities', 'segment');   // needed for diarize; "word" is refused
         if (diarize) form.append('diarize', 'true');
-        // context_bias takes single words or tokens only (no spaces, no commas); Mistral rejects the whole
-        // request when one entry breaks that rule, so such entries are left out.
-        for (const term of vocabulary || []) if (/^[^,\s]+$/.test(term)) form.append('context_bias', term);
+        for (const term of vocabulary || []) form.append('context_bias', term);
+        return form;
+    }
 
-        // Synchronous: the answer arrives once Mistral has processed the whole file.
-        const raw = await S.http.send('https://api.mistral.ai/v1/audio/transcriptions', {
-            headers: { 'Authorization': 'Bearer ' + key },
-            body: form,
-            signal,
-            onUpload,
-            onUploaded: () => onStage('process', 'Mistral verarbeitet das Audio …')
-        }, 'Mistral');
+    async function transcribe(file, options) {
+        const { key, model, diarize, signal, onStage, onUpload } = options;
+        // Read once: a change of the region while the check runs must not redirect this file.
+        const target = region();
+        const form = buildForm(file, options);
+        let raw;
+        try {
+            if (target === 'eu') await checkEuModel(key, model, signal);
+            onStage('upload', `Sende Audio an Mistral Voxtral (${model}) …`);
+            // Synchronous: the answer arrives once Mistral has processed the whole file.
+            raw = await S.http.send(HOSTS[target] + '/v1/audio/transcriptions', {
+                headers: bearer(key),
+                body: form,
+                signal,
+                onUpload,
+                onUploaded: () => onStage('process', 'Mistral verarbeitet das Audio …')
+            }, 'Mistral');
+        } catch (err) {
+            throw explain(err);
+        }
 
         let segments = (raw.segments || []).map(s => {
             const idx = diarize && s.speaker_id != null ? parseInt(String(s.speaker_id).replace(/\D/g, ''), 10) : NaN;
@@ -42,16 +98,9 @@ window.Unisono = window.Unisono || {};
 
     S.apis.mistral = {
         label: 'Mistral (Voxtral)',
-        description: 'Europäischer Anbieter, schnell und günstig. Sprache wird automatisch erkannt. Derselbe Key dient zum Aufräumen.',
+        description: 'Europäischer Anbieter, schnell und günstig. Derselbe Key dient zum Aufräumen.',
         icon: 'graphic_eq',
-        models: [
-            // Voxtral 3 (Oktober 2026): Mini ist der Standard, Small am genauesten. voxtral-mini-latest zeigt auf
-            // voxtral-mini-2602, seit 31.10.2026 abgekündigt und ab 30.04.2027 abgeschaltet; wer es gewählt hatte,
-            // landet beim ersten Modell der Liste. Die API nimmt die Namen ohne „-0“; die -3-0-Namen aus Mistrals
-            // Modelltabelle lehnt sie mit „Invalid model“ ab (eine alte Wahl landet ebenfalls beim ersten Modell).
-            { id: 'voxtral-mini-transcribe-3', name: 'Voxtral Mini Transcribe 3' },
-            { id: 'voxtral-small-transcribe-3', name: 'Voxtral Small Transcribe 3 (genauestes Modell)' }
-        ],
+        models: MODELS,
         keyUrl: 'https://console.mistral.ai/api-keys',
         keyGuide: {
             steps: [
@@ -62,11 +111,28 @@ window.Unisono = window.Unisono || {};
             ],
             note: 'Mistral sitzt in Frankreich (EU).'
         },
-        // Language can't be combined with timestamps on Mistral's side.
-        autoLanguageOnly: true,
-        vocabularySupport: () => ({ maxTerms: 100, note: 'Hinweis: Mistral optimiert Fachbegriffe vor allem für Englisch; für Deutsch ist das noch experimentell.' }),
-        limits: () => ({}),
-        test: key => ({ url: 'https://api.mistral.ai/v1/models', headers: { 'Authorization': 'Bearer ' + key } }),
+        settings: [{
+            field: 'region', label: 'Region', options: [['', 'EU'], ['global', 'Global']],
+            note: 'Gilt für Dateien und Diktate. EU kostet laut Mistral etwa 10 % mehr. „Live mitschreiben“ und das Aufräumen mit Mistral nutzen immer den globalen Endpunkt, für den Mistral keinen Verarbeitungsort zusagt.'
+        }],
+        usesEu: () => region() === 'eu',
+        // Voxtral 3 takes phrases and has no fixed number of terms; they share the model's context with the audio.
+        vocabularySupport: () => ({}),
+        limits: () => ({ maxBytes: 2 * 1024 * 1024 * 1024 }),
+        test: key => ({
+            url: base() + '/models',
+            headers: bearer(key),
+            check: answer => {
+                const models = offered(answer);
+                const missing = models ? MODELS.filter(m => !models.has(m.id)).map(m => m.id) : [];
+                if (!missing.length || region() !== 'eu') return null;
+                return {
+                    ok: missing.length < MODELS.length,
+                    message: `Key gültig. Am EU-Endpunkt fehlen: ${missing.join(', ')}. Dafür die Region auf „Global“ stellen oder ein anderes Modell wählen.`
+                };
+            }
+        }),
         transcribe
     };
+    S.mistralCore = { buildForm, offered, explain };
 })(window.Unisono);

@@ -46,8 +46,8 @@
         'gladia|solaria-3': p(0.16),
         'gladia|solaria-1': p(0.27),
         'openai|gpt-transcribe': p(0.2407),
-        'mistral|voxtral-mini-transcribe-3': p(0.1872),
-        'mistral|voxtral-small-transcribe-3': p(0.214),
+        'mistral|voxtral-small-transcribe-3-1': p(0.214),
+        'mistral|voxtral-mini-transcribe-3-1': p(0.1872),
         'elevenlabs|scribe_v2': p(0.1783),
         'elevenlabs|scribe_v3': p(0.1783),
         'deepgram|nova-3': p(0.23),
@@ -70,6 +70,7 @@
         'deepgram|flux-general-multi': p(0.4173),
         'elevenlabs|scribe_v2_realtime': p(0.1962),
         'elevenlabs|scribe_v3_live': p(0.1962),
+        'mistral|voxtral-mini-transcribe-realtime-3-1': p(0.428),
         'mistral|voxtral-mini-transcribe-realtime-3': p(0.428),
         'gladia|solaria-1': p(0.68)
     };
@@ -145,6 +146,8 @@
         'mistral|ministral-14b-2512': c(0.1783, 0.1783),
         'mistral|ministral-3b-2512': c(0.0892, 0.0892),
         'mistral|ministral-8b-2512': c(0.1337, 0.1337),
+        'mistral|mistral-5-flash': c(0.1872, 0.535),
+        'mistral|mistral-5-nano': c(0.0936, 0.2675),
         'mistral|mistral-large-4': c(0.6242, 1.8725),
         'mistral|mistral-small-latest': c(0.1337, 0.535),
         'mistral|mistral-small-2603': c(0.1337, 0.535),
@@ -267,16 +270,25 @@
     const SURCHARGES = { openrouter: '+5,5 %' };
     const withSurcharge = (engine, text) => text && SURCHARGES[engine] ? text + ' ' + SURCHARGES[engine] : text;
 
+    // Mistral bills its EU endpoint at 1.1 times the list price. Its pages name tokens, not audio minutes, so the
+    // figure is shown as an estimate. Live transcription does not use that endpoint.
+    const EU_FACTORS = { mistral: 1.1 };
+    const usesEu = engine => engine === 'mistral' && !!root?.Unisono?.apis?.mistral?.usesEu();
+
     // The model's name with its price behind it, for the model selects.
-    function label(engine, model, name, live) {
-        const text = withSurcharge(engine, format(price(engine, model, live)));
+    function label(engine, model, name, live, eu = usesEu(engine)) {
+        const list = price(engine, model, live);
+        const factor = !live && eu ? EU_FACTORS[engine] : null;
+        const text = list && factor
+            ? `${format({ eur: list.eur * factor, approx: true })} (EU, +10 % geschätzt)`
+            : withSurcharge(engine, format(list));
         return text ? name + ' · ' + text : name;
     }
 
-    // The text model's id with its price behind it, for the model selects of the text AI.
-    function chatLabel(provider, model) {
+    // The text model's name (its id unless one is given) with its price behind it, for the model selects of the text AI.
+    function chatLabel(provider, model, name = model) {
         const text = withSurcharge(provider, formatChat(chatPrice(provider, model)));
-        return text ? model + ' · ' + text : model;
+        return text ? name + ' · ' + text : name;
     }
 
     const api = { BATCH, REALTIME, CHAT, price, chatPrice, format, formatChat, label, chatLabel };
