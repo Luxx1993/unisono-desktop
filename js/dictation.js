@@ -45,7 +45,7 @@ window.Unisono = window.Unisono || {};
         engine: null, model: null, language: S.i18n.lang, mode: 'tap', task: 'dictate', longDictation: true,
         miniSkin: 'cloud', miniPalette: S.orbs.DEFAULT_PALETTE, miniDim: true,
         style: 'cleanup', llmProvider: 'anthropic', llmModel: 'claude-haiku-5-5', autoCopy: true,
-        live: false, liveModel: null
+        live: false, liveModel: null, liveModel31: false
     };
     let customStyles = [];
     let history = [];
@@ -132,6 +132,12 @@ window.Unisono = window.Unisono || {};
         const api = S.apis[config.engine];
         if (!api.models.some(m => m.id === config.model)) config.model = api.models[0].id;
         config.live = config.live === true;
+        // Once: Mistral's Realtime 3, until December 2026 the only choice, moves to 3.1. Picking 3 again later sticks.
+        if (!config.liveModel31) {
+            if (config.liveModel === 'voxtral-mini-transcribe-realtime-3') config.liveModel = 'voxtral-mini-transcribe-realtime-3-1';
+            config.liveModel31 = true;
+            saveConfig();
+        }
         fixLiveModel();
     }
 
@@ -331,7 +337,7 @@ window.Unisono = window.Unisono || {};
 
     // The text appears while speaking; the recorded audio stays as a fallback if the live connection fails.
     function startLive(r) {
-        const vocabulary = S.vocabulary.prepare(S.vocabulary.transcriptionTerms(), { maxTerms: 50, maxChars: 50 }).terms;
+        const vocabulary = S.vocabulary.prepare(S.vocabulary.transcriptionTerms(), S.realtime.vocabularySupport(config.engine)).terms;
         showLiveText('', 'Live-Verbindung wird aufgebaut …');
         r.live = S.realtime.start({
             provider: config.engine, model: config.liveModel, key: S.ui.getKey(config.engine), language: config.language,

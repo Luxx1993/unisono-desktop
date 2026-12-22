@@ -70,6 +70,7 @@
         'deepgram|flux-general-multi': p(0.4173),
         'elevenlabs|scribe_v2_realtime': p(0.1962),
         'elevenlabs|scribe_v3_live': p(0.1962),
+        'mistral|voxtral-mini-transcribe-realtime-3-1': p(0.428),
         'mistral|voxtral-mini-transcribe-realtime-3': p(0.428),
         'gladia|solaria-1': p(0.68)
     };
@@ -145,6 +146,8 @@
         'mistral|ministral-14b-2512': c(0.1783, 0.1783),
         'mistral|ministral-3b-2512': c(0.0892, 0.0892),
         'mistral|ministral-8b-2512': c(0.1337, 0.1337),
+        'mistral|mistral-5-flash': c(0.1872, 0.535),
+        'mistral|mistral-5-nano': c(0.0936, 0.2675),
         'mistral|mistral-large-4': c(0.6242, 1.8725),
         'mistral|mistral-small-latest': c(0.1337, 0.535),
         'mistral|mistral-small-2603': c(0.1337, 0.535),
