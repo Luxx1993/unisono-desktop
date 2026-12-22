@@ -75,6 +75,9 @@ window.Unisono = window.Unisono || {};
     };
 
     // ---- OpenAI-compatible providers (chat/completions with a Bearer key) -------------------------
+    // Mistral's reasoning models (5 Nano, 5 Flash, Large 4) answer with a list: thinking first, then the text.
+    const answerText = content => Array.isArray(content)
+        ? content.filter(c => c.type === 'text').map(c => c.text).join('') : content || '';
     // base: the address, or a function for one that depends on a setting (region, own server).
     const bearer = key => key ? { Authorization: 'Bearer ' + key } : {};
     function compat(id, { label, description, base, keyUrl, host, keyPage, note, models = [], defaultModel, extraBody, plainBody, headers = {}, auth = bearer, ...extra }) {
@@ -108,7 +111,7 @@ window.Unisono = window.Unisono || {};
                     if (!plainBody || !/HTTP 400.*invalid request body/i.test(err.message)) throw err;
                     data = await post({ ...base, ...plainBody(model) });
                 }
-                return data.choices?.[0]?.message?.content || '';
+                return answerText(data.choices?.[0]?.message?.content);
             }
         };
     }
