@@ -285,10 +285,10 @@
         return text ? name + ' · ' + text : name;
     }
 
-    // The text model's id with its price behind it, for the model selects of the text AI.
-    function chatLabel(provider, model) {
+    // The text model's name (its id unless one is given) with its price behind it, for the model selects of the text AI.
+    function chatLabel(provider, model, name = model) {
         const text = withSurcharge(provider, formatChat(chatPrice(provider, model)));
-        return text ? model + ' · ' + text : model;
+        return text ? name + ' · ' + text : name;
     }
 
     const api = { BATCH, REALTIME, CHAT, price, chatPrice, format, formatChat, label, chatLabel };

@@ -38,6 +38,7 @@ window.Unisono = window.Unisono || {};
     const BITRATE = 64000;
     const MIN_SECONDS = 0.7;          // shorter takes are accidents
     const TICK_MS = 100;
+    const llmName = () => S.llms[config.llmProvider]?.names?.[config.llmModel] || config.llmModel;
     const llmDefault = provider => S.llms[provider]?.defaultModel || '';
     const MAX_TERMS_FOR_CLEANUP = 100;
 
@@ -481,7 +482,7 @@ window.Unisono = window.Unisono || {};
     async function tidy(source, styleId, signal) {
         const style = styleId === core.RAW_STYLE_ID ? null : core.findStyle(styleId, customStyles);
         if (!style) return { text: source, styleName: 'Rohtext', failed: false };
-        say(`Räume auf (${style.name}) mit ${config.llmModel} …`);
+        say(`Räume auf (${style.name}) mit ${llmName()} …`);
         try {
             const key = S.ui.getKey(config.llmProvider);
             const terms = S.vocabulary.getTerms().slice(0, MAX_TERMS_FOR_CLEANUP);
@@ -580,7 +581,7 @@ window.Unisono = window.Unisono || {};
         instruction = String(instruction || '').trim();
         if (!text) return say('Bitte zuerst den Text eintragen, der umformuliert werden soll.', 'error');
         if (!instruction) return say('Bitte eine Anweisung sprechen oder eintippen, etwa „kürzer“.', 'error');
-        say(`Formuliere um mit ${config.llmModel} …`);
+        say(`Formuliere um mit ${llmName()} …`);
         const key = S.ui.getKey(config.llmProvider);
         const answer = await S.summary.complete({
             provider: config.llmProvider, key, model: config.llmModel,

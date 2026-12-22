@@ -38,6 +38,7 @@ test('text models show input / output per million tokens', () => {
     assert.equal(prices.formatChat(prices.chatPrice('scaleway', 'gpt-oss-120b')), '0,15 / 0,60 €/M');
     assert.equal(prices.formatChat(prices.chatPrice('openrouter', 'minimax/minimax-m3.1-flash:free')), '0 / 0 €/M');
     assert.equal(prices.chatLabel('groq', 'unknown'), 'unknown');
+    assert.equal(prices.chatLabel('mistral', 'mistral-small-2603', 'Mistral Small 4'), 'Mistral Small 4 · 0,1337 / 0,535 €/M');
     assert.equal(prices.chatLabel('openai', 'gpt-6-luna'), 'gpt-6-luna · 0,0892 / 0,4458 €/M');
 });
 
